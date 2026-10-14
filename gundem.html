@@ -1,0 +1,3396 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nükleer Tıp Gündemi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+<style>
+  :root {
+    --ground: #F3F6F3;
+    --surface: #FFFFFF;
+    --surface-2: #E9EEEA;
+    --ink: #121A16;
+    --ink-soft: #3C4A42;
+    --muted: #5F6E65;
+    --hairline: #D7E0D9;
+    --accent: #0E6844;
+    --accent-soft: #DCEDE4;
+    --amber: #9A5A09;
+    --amber-soft: #F6E8D4;
+    --alert: #97331F;
+    --focus: #0E6844;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0E1311;
+      --surface: #151B18;
+      --surface-2: #1C241F;
+      --ink: #E7EEE9;
+      --ink-soft: #C2CEC6;
+      --muted: #8FA096;
+      --hairline: #27312B;
+      --accent: #58D6A0;
+      --accent-soft: #14312446;
+      --amber: #E2A263;
+      --amber-soft: #2A211544;
+      --alert: #E28A75;
+      --focus: #58D6A0;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #0E1311;
+    --surface: #151B18;
+    --surface-2: #1C241F;
+    --ink: #E7EEE9;
+    --ink-soft: #C2CEC6;
+    --muted: #8FA096;
+    --hairline: #27312B;
+    --accent: #58D6A0;
+    --accent-soft: #14312446;
+    --amber: #E2A263;
+    --amber-soft: #2A211544;
+    --alert: #E28A75;
+    --focus: #58D6A0;
+    color-scheme: dark;
+  }
+
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 980px; margin: 0 auto; padding-inline: 18px; }
+
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+
+  /* masthead */
+  .masthead { border-bottom: 1px solid var(--hairline); background: var(--surface); }
+  .masthead .wrap {
+    display: flex; flex-wrap: wrap; gap: 14px 20px;
+    align-items: flex-end; justify-content: space-between;
+    padding-block: 22px 16px;
+  }
+  h1 {
+    font-family: Newsreader, Georgia, serif;
+    font-weight: 500; font-size: clamp(27px, 5vw, 36px);
+    letter-spacing: -0.015em; margin: 0; text-wrap: balance;
+  }
+  .kicker {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 6px;
+  }
+  .stamp { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .stamp b { color: var(--ink-soft); font-weight: 500; }
+  .stamp .new-count { color: var(--accent); font-weight: 500; }
+  .masthead-actions { display: flex; align-items: center; gap: 10px; }
+
+  button {
+    font: inherit; color: inherit; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--hairline);
+    border-radius: 999px; padding: 6px 14px;
+  }
+  button:hover { border-color: var(--accent); }
+  .btn-primary { background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 500; }
+  .btn-primary[disabled] { opacity: .55; cursor: default; }
+
+  /* controls */
+  .controls {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+    background: var(--ground); border-bottom: 1px solid var(--hairline);
+  }
+  .controls .wrap { padding-block: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row-label {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-right: 2px;
+  }
+  .chip {
+    border-radius: 999px; border: 1px solid var(--hairline); background: transparent;
+    padding: 4px 11px; font-size: 13px; color: var(--ink-soft);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .chip .n {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 500;
+  }
+  .chip[aria-pressed="true"] .n { color: inherit; }
+  .chip.ghost { border-style: dashed; color: var(--muted); }
+  .chip .x {
+    font-size: 15px; line-height: 1; color: inherit; opacity: .6;
+    margin-left: 2px; padding-inline: 2px; border-radius: 3px;
+  }
+  .chip .x:hover { opacity: 1; }
+  .sep { width: 1px; align-self: stretch; background: var(--hairline); margin-inline: 4px; }
+  .seg { display: inline-flex; border: 1px solid var(--hairline); border-radius: 999px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; background: transparent; padding: 5px 13px; font-size: 13px; }
+  .seg button + button { border-left: 1px solid var(--hairline); }
+  .seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+  input[type="search"], input[type="text"] {
+    font: inherit; color: inherit; background: var(--surface);
+    border: 1px solid var(--hairline); border-radius: 999px;
+    padding: 6px 14px; min-width: 210px; flex: 1 1 210px; max-width: 100%;
+  }
+  input::placeholder { color: var(--muted); }
+
+  /* paneller */
+  .panel {
+    background: var(--surface); border: 1px solid var(--hairline);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  #watch-form, #group-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  #gf-name { flex: 0 1 260px; }
+  #watch-form .hint { flex-basis: 100%; font-size: 12px; color: var(--muted); margin: 0; }
+  #wf-name { flex: 0 1 190px; min-width: 150px; }
+  #wf-query { flex: 1 1 320px; min-width: 200px; }
+
+  #journal-panel .jp-head {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--hairline);
+  }
+  #journal-panel .jp-head strong { font-size: 14px; }
+  #jp-count { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11.5px; color: var(--muted); }
+  #journal-panel .spacer { flex: 1 1 auto; }
+  #journal-panel .mini { font-size: 12.5px; padding: 4px 11px; }
+  .jp-groups {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px 22px; max-height: min(52vh, 420px); overflow-y: auto; padding-right: 4px;
+  }
+  .jp-group h4 {
+    margin: 0 0 6px; font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .jp-group h4 button {
+    font: inherit; letter-spacing: inherit; text-transform: none;
+    border: 0; background: none; padding: 0; color: var(--accent); border-radius: 0;
+  }
+  .jp-group label {
+    display: flex; gap: 8px; align-items: baseline;
+    font-size: 13.5px; color: var(--ink-soft); padding: 2px 0; cursor: pointer;
+  }
+  .jp-group label:hover { color: var(--ink); }
+  .jp-group label .q { color: var(--muted); font-size: 0.9em; }
+  .jp-group input[type="checkbox"] { accent-color: var(--accent); margin: 0; flex: 0 0 auto; }
+  .jp-note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+  .jp-note label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+  .jp-note input { accent-color: var(--accent); }
+
+  /* feed */
+  main { padding-block: 4px 40px; }
+  .notice {
+    border: 1px solid var(--hairline); border-left: 3px solid var(--amber);
+    background: var(--surface); border-radius: 6px;
+    padding: 14px 16px; margin-top: 18px;
+  }
+  .notice h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+  .notice p { margin: 0; color: var(--ink-soft); font-size: 14px; }
+  .notice.bad { border-left-color: var(--alert); }
+
+  .item {
+    display: grid; grid-template-columns: 150px 1fr; gap: 4px 22px;
+    padding-block: 18px; border-bottom: 1px solid var(--hairline);
+  }
+  .item:hover { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+  .item.is-read .title, .item.is-read .authors, .item.is-read .gutter, .item.is-read .tags { opacity: .5; }
+  .gutter { display: flex; flex-direction: column; gap: 7px; align-items: flex-start; }
+  .date {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11.5px;
+    letter-spacing: 0.04em; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .journal {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px;
+    line-height: 1.35; letter-spacing: 0.02em;
+    text-transform: uppercase; color: var(--accent); font-weight: 500;
+  }
+  .journal.other { color: var(--amber); }
+  .scope-tag {
+    font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); border: 1px solid var(--hairline); border-radius: 3px; padding: 1px 5px;
+  }
+  .badge-new {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10px; letter-spacing: .1em; text-transform: uppercase; font-weight: 500;
+    color: var(--accent); background: var(--accent-soft);
+    border-radius: 3px; padding: 1px 6px;
+  }
+  .title {
+    font-family: Newsreader, Georgia, serif; font-size: 19px; line-height: 1.32;
+    font-weight: 500; margin: 0 0 6px; text-wrap: pretty;
+  }
+  .title a { color: inherit; text-decoration: none; }
+  .title a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .authors { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .tag {
+    font-size: 11.5px; padding: 2px 8px; border-radius: 3px;
+    background: var(--surface-2); color: var(--ink-soft);
+  }
+  .tag.type { background: transparent; border: 1px solid var(--hairline); color: var(--muted); }
+  details { margin-top: 4px; }
+  summary {
+    cursor: pointer; font-size: 13px; color: var(--accent); width: fit-content;
+    font-family: "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .03em;
+  }
+  summary::marker { color: var(--muted); }
+  .abstract { font-size: 14.5px; color: var(--ink-soft); margin: 8px 0 0; max-width: 68ch; white-space: pre-wrap; }
+  .links {
+    display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; align-items: center;
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11.5px; letter-spacing: .04em;
+  }
+  .links a { text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+  .links a:hover { border-bottom-color: var(--accent); }
+  .ft-slot:empty { display: none; }
+  .links a.ft { color: var(--accent); font-weight: 600; }
+  .act {
+    font: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0;
+    color: var(--muted); border-bottom: 1px solid transparent; border-radius: 0;
+  }
+  .act:hover { color: var(--accent); border-bottom-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+  .act.on { color: var(--accent); }
+
+  .group-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .group-tag {
+    font-size: 11px; padding: 1px 9px; border-radius: 999px;
+    border: 1px solid var(--hairline); color: var(--muted);
+  }
+  .groups-pick { margin-top: 6px; }
+  .groups-pick > summary {
+    color: var(--muted); font-size: 11.5px; letter-spacing: .04em;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  .groups-pick .gp-body { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 7px; }
+  .groups-pick label {
+    display: inline-flex; gap: 6px; align-items: center;
+    font-size: 12.5px; color: var(--ink-soft); cursor: pointer;
+  }
+  .groups-pick input { accent-color: var(--accent); margin: 0; }
+  .groups-pick .none { font-size: 12.5px; color: var(--muted); }
+
+  /* notlar */
+  .note-view {
+    margin: 10px 0 0; padding: 8px 12px; max-width: 68ch;
+    border-left: 3px solid var(--amber); background: var(--amber-soft);
+    border-radius: 0 6px 6px 0; font-size: 14px; color: var(--ink-soft);
+    white-space: pre-wrap; cursor: text;
+  }
+  .note-view .lbl {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10.5px;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--amber); margin-right: 6px;
+  }
+  .note-edit { margin-top: 10px; max-width: 68ch; display: flex; flex-direction: column; gap: 6px; }
+  .note-edit textarea {
+    font: inherit; font-size: 14px; color: inherit; background: var(--surface);
+    border: 1px solid var(--hairline); border-radius: 6px; padding: 8px 10px;
+    min-height: 74px; resize: vertical; width: 100%;
+  }
+  .note-edit .ne-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .note-edit .ne-row button { font-size: 12.5px; padding: 4px 12px; }
+  .note-edit .ne-hint { font-size: 11.5px; color: var(--muted); }
+
+  .qbadge { font-weight: 400; color: var(--muted); }
+  .weak-sec { margin-top: 26px; border-top: 1px dashed var(--hairline); padding-top: 14px; }
+  .weak-sec > summary {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--amber);
+  }
+  .weak-sec > summary .n { margin-left: 6px; color: var(--muted); }
+  .weak-sec .weak-hint { font-size: 13px; color: var(--muted); margin: 8px 0 4px; max-width: 70ch; }
+  .weak-sec .item { opacity: .88; }
+  #help-panel ol { margin: 0; padding-left: 20px; display: grid; gap: 5px; font-size: 13.5px; color: var(--ink-soft); }
+  #help-panel b { color: var(--ink); font-weight: 600; }
+  #help-panel .hp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  #help-panel .hp-head strong { font-size: 14px; }
+  #help-close { font-size: 12.5px; padding: 4px 11px; }
+  .jp-group h4 .manual { text-transform: none; letter-spacing: 0; color: var(--muted); }
+  .jp-group label .f { color: var(--amber); font-size: 0.85em; }
+  .suggest { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .suggest .chip { font-size: 12px; padding: 3px 10px; }
+
+  .skeleton { height: 13px; border-radius: 3px; background: var(--surface-2); }
+  .skeleton.t { height: 19px; width: min(78%, 520px); margin-bottom: 9px; }
+  .skeleton.s { width: 42%; }
+  .skeleton.g { width: 96px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .skeleton { animation: pulse 1.5s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .5 } }
+  }
+
+  .status {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11.5px;
+    letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+    padding-block: 14px 2px;
+  }
+  footer {
+    border-top: 1px solid var(--hairline); margin-top: 8px;
+    padding-block: 18px 32px; color: var(--muted); font-size: 12.5px;
+  }
+  footer p { margin: 0 0 6px; max-width: 70ch; }
+
+  @media (max-width: 720px) {
+    .controls { position: static; }
+    #topics, #watch-row {
+      flex-wrap: nowrap; overflow-x: auto; padding-bottom: 3px;
+      scrollbar-width: thin; -webkit-overflow-scrolling: touch;
+    }
+    #topics .chip, #watch-row .chip { flex: 0 0 auto; }
+    .jp-groups { max-height: 60vh; }
+    .item { grid-template-columns: 1fr; gap: 8px; }
+    .gutter { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+    .title { font-size: 18px; }
+  }
+
+  /* takip etiketleri */
+  .wtags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .wtags:empty { display: none; }
+  .wtag {
+    font: inherit; font-size: 10.5px; line-height: 1.6; text-align: left;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    color: var(--accent); background: transparent; border-radius: 999px; padding: 0 7px;
+  }
+  .wtag:hover { background: var(--accent-soft); }
+  .wtags { max-width: 100%; }
+  .wtag { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip.lit-chip { font-weight: 500; }
+
+  /* literatür tarama */
+  .lit { margin-top: 18px; display: grid; gap: 14px; }
+  .lit-card { background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px; padding: 18px; display: grid; gap: 12px; }
+  .lit-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px; }
+  .lit-head h2 { font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 26px; margin: 0; letter-spacing: -0.01em; }
+  .lit-head .kicker { margin-bottom: 2px; }
+  .lit-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .lit-tpl > summary { font-size: 12px; }
+  .lit-tpl .lit-row { margin-top: 8px; }
+  .scan { display: inline-flex; align-items: center; gap: 2px; }
+  .scan-new {
+    font-size: 11.5px; padding: 2px 8px; border-color: transparent;
+    background: var(--amber-soft); color: var(--amber); font-weight: 500;
+  }
+  .scan-del { border: 0; background: none; padding: 0 6px; color: var(--muted); font-size: 15px; }
+  .scan-del.armed { color: var(--alert); font-size: 12px; }
+  .concepts { display: grid; gap: 6px; }
+  .concept { border: 1px solid var(--hairline); border-radius: 10px; padding: 10px 12px; background: var(--ground); }
+  .concept.not { border-style: dashed; border-color: color-mix(in srgb, var(--alert) 45%, var(--hairline)); }
+  .c-join { text-align: center; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10.5px; letter-spacing: .16em; color: var(--muted); }
+  .c-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .c-op {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10.5px; letter-spacing: .12em;
+    padding: 2px 8px; border-radius: 3px; background: var(--accent-soft); color: var(--accent); font-weight: 500;
+  }
+  .concept.not .c-op { background: color-mix(in srgb, var(--alert) 14%, transparent); color: var(--alert); }
+  .c-hint { font-size: 11.5px; color: var(--muted); }
+  .c-count { margin-left: auto; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .c-del { border: 0; background: none; padding: 0 6px; color: var(--muted); font-size: 16px; line-height: 1; }
+  .lit select {
+    font: inherit; font-size: 12.5px; color: inherit; background: var(--surface);
+    border: 1px solid var(--hairline); border-radius: 999px; padding: 3px 10px;
+  }
+  .c-terms {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: 8px; padding: 6px;
+  }
+  .c-terms:focus-within { border-color: var(--accent); }
+  .term { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; padding: 2px 2px 2px 10px; border-radius: 999px; background: var(--surface-2); }
+  .term button { border: 0; background: none; padding: 0 6px; color: var(--muted); font-size: 14px; line-height: 1; }
+  .c-terms input[type="text"] {
+    border: 0; background: transparent; min-width: 150px; flex: 1 1 150px; padding: 4px 6px; border-radius: 0;
+  }
+  .c-terms input[type="text"]:focus-visible { outline: none; }
+  .c-sug { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 12px; color: var(--muted); }
+  .c-sug .chip { font-size: 12px; padding: 1px 9px; border-style: dashed; }
+  .c-add button { font-size: 13px; padding: 4px 12px; }
+  textarea.lit-free {
+    width: 100%; min-height: 120px; resize: vertical; font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 13px; color: inherit; background: var(--ground); border: 1px solid var(--hairline); border-radius: 8px; padding: 10px 12px;
+  }
+  .lit-preview { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+  .lit-preview .row-label { padding-top: 9px; }
+  .lit-preview code {
+    flex: 1 1 300px; min-width: 0; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px;
+    background: var(--ground); border: 1px solid var(--hairline); border-radius: 6px; padding: 8px 10px;
+    white-space: pre-wrap; word-break: break-word; color: var(--ink-soft); max-height: 130px; overflow: auto;
+  }
+  .lit .mini { font-size: 12.5px; padding: 4px 11px; }
+  .lit-filters { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hairline); }
+  .lit-filters input[type="number"] {
+    font: inherit; font-size: 13px; color: inherit; background: var(--surface); width: 96px;
+    border: 1px solid var(--hairline); border-radius: 999px; padding: 4px 12px;
+  }
+  .tog { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-soft); cursor: pointer; margin-right: 10px; }
+  .tog input { accent-color: var(--accent); }
+  .lit-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 12px; border-top: 1px solid var(--hairline); }
+  .lit-actions .spacer, .lit-toolbar .spacer { flex: 1 1 auto; }
+  .lit-actions input[type="text"] { flex: 0 1 180px; min-width: 130px; }
+  .lit-actions .ext { font-size: 13px; }
+  .lit-total { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12.5px; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .lit-flash { margin: 0; font-size: 13px; color: var(--accent); }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; margin: 0; }
+  .lit-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .lit-big b { font-family: Newsreader, Georgia, serif; font-size: 44px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .lit-big span { color: var(--ink-soft); }
+  .lit-banner { display: grid; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid var(--hairline); }
+  .lit-banner .lit-src { margin: 0; font-family: Newsreader, Georgia, serif; font-size: 17px; }
+  .lit-banner .mini { justify-self: start; }
+  .lit-warn { font-size: 13px; border-left: 3px solid var(--amber); background: var(--amber-soft); padding: 8px 12px; border-radius: 0 6px 6px 0; }
+  .lit-trans code { display: block; margin-top: 6px; font-size: 11.5px; white-space: pre-wrap; word-break: break-word; color: var(--muted); font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  .hist-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; font-size: 12px; margin-bottom: 6px; }
+  .hist { display: flex; align-items: flex-end; gap: 3px; height: 96px; border-bottom: 1px solid var(--hairline); }
+  .hist button {
+    flex: 1 1 0; min-width: 0; border: 0; padding: 0; border-radius: 3px 3px 0 0;
+    background: color-mix(in srgb, var(--accent) 45%, transparent); transition: background .15s;
+  }
+  .hist button:hover, .hist button:focus-visible { background: var(--accent); }
+  .hist button.peak { background: color-mix(in srgb, var(--accent) 80%, transparent); }
+  .hist button.older { background: color-mix(in srgb, var(--muted) 40%, transparent); margin-right: 6px; }
+  .hist button.pending { background: var(--surface-2); }
+  @media (prefers-reduced-motion: no-preference) {
+    .hist button.pending { animation: pulse 1.5s ease-in-out infinite; }
+  }
+  .hist-axis { display: flex; justify-content: space-between; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10.5px; color: var(--muted); margin-top: 4px; }
+  .insights { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .insights h4 {
+    margin: 0 0 6px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10.5px;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 500;
+  }
+  .ins-list { display: grid; gap: 3px; }
+  .ins-list button {
+    display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left;
+    border: 0; border-radius: 4px; padding: 3px 8px; font-size: 13px; color: var(--ink-soft);
+    background: linear-gradient(90deg, var(--accent-soft) var(--w), transparent var(--w));
+  }
+  .ins-list button:hover { color: var(--ink); outline: 1px solid var(--hairline); }
+  .ins-list span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ins-list i { font-style: normal; color: var(--muted); font-size: 11px; }
+  .ins-list b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .lit-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 12px; border-top: 1px solid var(--hairline); font-size: 12.5px; }
+  .sel-n { font-weight: 600; color: var(--accent); }
+  .pick { font-size: 11px; color: var(--muted); display: inline-flex; gap: 5px; align-items: center; cursor: pointer; font-family: "IBM Plex Mono", ui-monospace, monospace; }
+  .pick input { accent-color: var(--accent); margin: 0; }
+  mark { background: color-mix(in srgb, var(--amber) 26%, transparent); color: inherit; border-radius: 2px; padding: 0 1px; }
+  .lit-more { display: block; margin: 22px auto 0; }
+  .lit-intro p { line-height: 1.6; }
+  @media (max-width: 720px) {
+    .lit-card { padding: 14px; }
+    .lit-big b { font-size: 36px; }
+    .c-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div>
+      <p class="kicker">PubMed · canlı akış</p>
+      <h1>Nükleer Tıp Gündemi</h1>
+      <p class="stamp" id="stamp">Yükleniyor…</p>
+    </div>
+    <div class="masthead-actions">
+      <div class="seg" id="theme-seg" role="group" aria-label="Tema"></div>
+      <button id="help-btn" type="button" aria-expanded="false" aria-controls="help-panel">Kılavuz</button>
+      <button id="refresh" class="btn-primary" type="button">Yenile</button>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="wrap">
+    <div class="row">
+      <span class="row-label" id="period-label">Dönem</span>
+      <div class="seg" id="window-seg" role="group" aria-label="Zaman aralığı"></div>
+      <button class="chip" type="button" id="journal-btn" aria-expanded="false">Dergiler<span class="n" id="journal-n">0</span></button>
+      <input type="search" id="q" placeholder="Başlık, özet, yazar, dergi ara…" aria-label="Makalelerde ara">
+    </div>
+
+    <div class="panel" id="journal-panel" hidden>
+      <div class="jp-head">
+        <strong>Takip edilen dergiler</strong>
+        <span id="jp-count"></span>
+        <span class="spacer"></span>
+        <button class="mini" type="button" data-preset="nm">Sadece nükleer tıp</button>
+        <button class="mini" type="button" data-preset="q1" title="Nükleer tıp dışı gruplarda yalnızca Q1 dergileri seçer; nükleer tıp seçiminize dokunmaz">NT dışı: sadece Q1</button>
+        <button class="mini" type="button" data-preset="q1all" title="Nükleer tıp dahil tüm gruplarda yalnızca Q1 dergileri seçer">Tüm Q1'ler</button>
+        <button class="mini" type="button" data-preset="default">Varsayılan</button>
+        <button class="mini" type="button" data-preset="none">Temizle</button>
+        <button class="mini btn-primary" type="button" id="jp-apply">Uygula</button>
+      </div>
+      <div class="jp-groups" id="jp-groups"></div>
+      <p class="jp-note">
+        <label><input type="checkbox" id="jp-nmfilter"> Nükleer tıp dışı dergilerde yalnızca nükleer tıp terimi geçen yazıları göster</label>
+        — kapatırsanız o dergilerin tüm yeni yazıları listelenir, liste hızla kabarır.
+        <span class="f">filtreli</span> işaretli nükleer tıp dergileri (ör. Theranostics) konu yelpazesi geniş olduğu için aynı filtreden geçer.
+        Quartile'ler yaklaşık JCR değeridir; yıllık değişir.
+      </p>
+    </div>
+
+    <div class="row" id="watch-row" aria-label="Takip sorguları ve kaydedilenler"></div>
+
+    <div class="row" id="group-row" aria-label="Kaydedilenler grupları" hidden></div>
+
+    <div class="panel" id="group-form" hidden>
+      <input type="text" id="gf-name" placeholder="Grup adı — ör. Tez, TARE projesi" aria-label="Grup adı">
+      <button type="button" id="gf-add" class="btn-primary">Ekle</button>
+      <button type="button" id="gf-cancel">Vazgeç</button>
+    </div>
+
+    <div class="panel" id="watch-form" hidden>
+      <input type="text" id="wf-name" placeholder="Ad — ör. PSMA radyomik" aria-label="Takip sorgusu adı">
+      <input type="text" id="wf-query" placeholder="PubMed sorgusu — ör. PSMA AND radiomic*" aria-label="PubMed sorgusu">
+      <button type="button" id="wf-add" class="btn-primary">Ekle</button>
+      <button type="button" id="wf-cancel">Vazgeç</button>
+      <p class="hint">PubMed sorgu dili geçerlidir: <code>AND</code>, <code>OR</code>, <code>NOT</code>, <code>[tiab]</code>, <code>[Mesh]</code>, tırnak ve <code>*</code>. Seçili dönem sorguya kendiliğinden uygulanır; dergi seçimi takip sorgularını etkilemez — takip sorguları tüm PubMed'i tarar.</p>
+      <div class="suggest" id="wf-suggest"></div>
+    </div>
+
+    <div class="row" id="topics" aria-label="Konu filtreleri"></div>
+  </div>
+</div>
+
+<main class="wrap">
+    <div class="panel" id="help-panel" hidden style="margin-top:16px">
+      <div class="hp-head"><strong>Nasıl kullanılır</strong><button type="button" class="mini" id="help-close">Kapat</button></div>
+      <ol>
+        <li><b>Dergi akışı</b> seçili dergilerin son 3–30 günlük yazılarını getirir. Nükleer tıp dergileri olduğu gibi, diğerleri yalnızca nükleer tıp terimi geçen yazılarıyla gelir.</li>
+        <li><b>Dergiler</b>'den taranacak dergileri seç, <b>Uygula</b>'ya bas. Parantezdeki Q yaklaşık JCR quartile'idir; <b>NT dışı: sadece Q1</b> diğer gruplarda yalnız Q1'leri işaretler, <b>Tüm Q1'ler</b> nükleer tıp dahil her grupta yalnız Q1'leri seçer, nükleer tıp seçimine dokunmaz.</li>
+        <li>Akışın en altındaki <b>Olası yan eşleşmeler</b>, nükleer tıbbın yalnızca kıyısından geçtiği yazılardır; hiçbir şey silinmez, burada katlanır.</li>
+        <li><b>Temel bilim</b> nükleer tıp dışı dergilerde yeni hedef/vektör, radyokimya ve radyobiyoloji yazılarını gösterir.</li>
+        <li><b>PMC tam metin / PDF · açık erişim</b> bağlantısı yazının ücretsiz tam metni varsa çıkar. CFD takip sorguları PubMed'e ek olarak OpenAlex'ten PubMed'de olmayan mühendislik yayınlarını da getirir (<b>PubMed dışı</b> etiketi). <b>Okunmuşları gizle</b> açıkken özetini açtığın yazı Yenile'ye kadar soluk olarak listede kalır; <b>okundu işaretle</b> düğmesiyle işaretlenen hemen gizlenir.</li>
+        <li><b>+ Sorgu ekle</b> dergiden bağımsız, tüm PubMed'i tarayan kendi aramanı kaydeder; hazır önerilerden tek tıkla eklenir. Bir yazı takip sorgularından birine uyuyorsa hangi akışta olursa olsun üstünde <b>◉ sorgu adı</b> etiketi çıkar.</li>
+        <li><b>⌕ Literatür tarama</b> tüm zamanlarda arar: kavramlara eşanlamlıları ekle (öneriler çıkar), yıl/tür/kapsam seç, <b>Tara</b>. Yıl grafiğine tıklayınca o yıla daralır; sonuçları seçip RIS/CSV olarak Zotero, EndNote veya Mendeley'e aktarabilirsin. <b>Taramayı kaydet</b> dersen sonraki girişte o günden beri eklenen yayın sayısı görünür. Her makaledeki <b>≈ benzerleri</b> ve <b>atıf yapanlar</b> da buraya açılır.</li>
+        <li>Konu etiketleri ve arama kutusu listeyi daraltır.</li>
+        <li><b>☆ kaydet</b> ile yazı Kaydedilenler'e geçer; orada gruplara ayırıp <b>✎ not ekle</b>yebilirsin. Arama notların içinde de arar.</li>
+        <li>Başlığa tıklamak veya özeti açmak yazıyı okundu sayar; <b>Okunmuşları gizle</b> ile ayıklarsın. Her şey yalnız bu tarayıcıda saklanır.</li>
+      </ol>
+    </div>
+  <section id="lit" class="lit" hidden aria-label="Literatür tarama"></section>
+  <div id="messages"></div>
+  <div id="status" class="status" hidden></div>
+  <div id="feed"></div>
+</main>
+
+<footer class="wrap">
+  <p><b>Kaynak: PubMed (NCBI E-utilities).</b> Veriler doğrudan NLM sunucusundan çekilir; her makalenin DOI bağlantısı yayıncının sayfasına gider. Sıralama PubMed giriş tarihine göredir. Konu etiketleri başlık ve özet metninden anahtar kelimeyle üretilir, PubMed'in kendi sınıflaması değildir.</p>
+  <p>Nükleer tıp dışı dergilerden gelen yazılar ikinci bir kontrolden geçer: nükleer tıp terimi başlıkta yoksa ve özette yalnızca tek yerde geçiyorsa (ör. "PSMA PET ile evrelenen hastalar") <b>olası yan eşleşme</b> sayılır ve akışın en altında katlanmış bölümde gösterilir; hiçbir yazı silinmez.</p>
+  <p>Dergi seçimi, kaydedilenler, notlar, okundu işaretleri, takip sorguları ve tema yalnızca bu tarayıcıda saklanır; başka cihaza taşınmaz.</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
+  var TOOL_ID = "&tool=nukleer-tip-gundemi&email=";
+
+  // Sunucu tarafı geniş ağ (kaçırmamak için); gürültüyü istemci tarafı NM_STRONG kontrolü ayıklar.
+  var NM_FILTER = '(PET[tiab] OR SPECT[tiab] OR "nuclear medicine"[tiab] OR FDG[tiab] OR ' +
+    'radionuclide[tiab] OR radioligand[tiab] OR radiotracer[tiab] OR radiopharmaceutic*[tiab] OR ' +
+    'theranostic*[tiab] OR PSMA[tiab] OR scintigraph*[tiab] OR "molecular imaging"[tiab] OR ' +
+    'radioiodine[tiab] OR "radioactive iodine"[tiab] OR radioembolization[tiab] OR ' +
+    'lutetium[tiab] OR 177Lu[tiab] OR actinium[tiab] OR 225Ac[tiab] OR "yttrium-90"[tiab] OR 90Y[tiab] OR ' +
+    '68Ga[tiab] OR 99mTc[tiab] OR technetium[tiab] OR FAPI[tiab] OR "fibroblast activation protein"[tiab] OR ' +
+    'DOTATATE[tiab] OR DOTATOC[tiab] OR MIBG[tiab] OR ioflupane[tiab] OR fluciclovine[tiab] OR ' +
+    '"Radionuclide Imaging"[Mesh] OR "Radiopharmaceuticals"[Mesh] OR "Radioimmunotherapy"[Mesh] OR ' +
+    '"positron emission"[tiab] OR "single photon emission"[tiab] OR 18F[tiab] OR "fluorine-18"[tiab] OR ' +
+    '89Zr[tiab] OR "zirconium-89"[tiab] OR 64Cu[tiab] OR "copper-64"[tiab] OR 223Ra[tiab] OR "radium-223"[tiab] OR ' +
+    '131I[tiab] OR "iodine-131"[tiab] OR 123I[tiab] OR 82Rb[tiab] OR "rubidium-82"[tiab] OR flurpiridaz[tiab] OR ' +
+    'lymphoscintigraph*[tiab] OR "bone scan"[tiab] OR radioguided[tiab] OR Cerenkov[tiab] OR ' +
+    '"Positron-Emission Tomography"[Mesh] OR "Tomography, Emission-Computed, Single-Photon"[Mesh] OR "Radioisotopes"[Mesh])';
+  // Erratum / geri çekme bildirimleri akışı kirletmesin
+  var NOISE_PT = ' NOT ("Published Erratum"[pt] OR "Retraction of Publication"[pt])';
+
+  // İstemci tarafı ikinci kontrol. Kısaltmalar BÜYÜK/küçük harf duyarlı:
+  // PubMed "PET"i "pet" (evcil hayvan) ve PET plastikle ayırt edemiyor, burada ayırıyoruz.
+  var NM_STRONG_CS = /\b(?:PET|SPECT|PSMA|FDG|FAPI|SSTR\d?|MIBG|PRRT|RLT|SUVmax|SUV|CZT|DaTscan)\b|\b(?:177Lu|68Ga|99mTc|225Ac|18F-FDG|18F|90Y|131I|123I|82Rb|89Zr|64Cu|223Ra|Lu-177|Ga-68|Tc-99m|Ac-225|Y-90|I-131|Rb-82|Zr-89|Cu-64|Ra-223|F-18)\b/g;
+  var NM_STRONG_CI = /positron[- ]emission|single[- ]photon|scintigra|radionuclide|radioligand|radiotracer|radiopharmac|theranost|nuclear medicine|molecular imaging|radioiodine|radioactive iodine|radioemboli|lutetium|actinium|yttrium-90|technetium|fluorodeoxyglucose|fibroblast activation protein|DOTATATE|DOTATOC|ioflupane|fluciclovine|bone scan|lymphoscintigra|radioguided|radio-guided|immuno-?PET|radioimmuno|targeted alpha|alpha[- ]emitt|nuclear imaging|gamma camera|Cerenkov|rubidium|ammonia PET|flurpiridaz|fluoroestradiol|radiotheranost|zirconium-89|copper-64|radium-223|fluorine-18/gi;
+  var PLASTIC_RE = /terephthalate|plastic|PETase|polyester/i;
+
+  // "Temel bilim" akışı: nükleer tıbbı dolaylı etkileyen gelişmeler — yeni hedefler/vektörler,
+  // radyokimya, radyobiyoloji. Nükleer tıp terimi belirgin geçenler zaten ana akışta olduğu için burada gösterilmez.
+  var BASIC_FILTER = '(radiolabel*[tiab] OR radioconjugat*[tiab] OR radioisotope*[tiab] OR "medical isotope*"[tiab] OR ' +
+    'pretarget*[tiab] OR bioorthogonal[tiab] OR "click chemistry"[tiab] OR "imaging probe*"[tiab] OR "imaging agent*"[tiab] OR ' +
+    '"molecular probe*"[tiab] OR nanobod*[tiab] OR affibod*[tiab] OR minibod*[tiab] OR "peptide-drug conjugate*"[tiab] OR ' +
+    '"fibroblast activation protein"[tiab] OR CXCR4[tiab] OR "somatostatin receptor*"[tiab] OR GRPR[tiab] OR ' +
+    '"gastrin-releasing peptide"[tiab] OR "nectin-4"[tiab] OR "carbonic anhydrase IX"[tiab] OR "claudin 18.2"[tiab] OR ' +
+    'DLL3[tiab] OR "glypican-3"[tiab] OR "folate receptor*"[tiab] OR "alpha particle*"[tiab] OR "Auger electron*"[tiab] OR ' +
+    'radiosensiti*[tiab] OR radioresist*[tiab] OR "DNA damage response"[tiab] OR radiobiolog*[tiab] OR abscopal[tiab])';
+
+  /* ---------- dergi kataloğu ---------- */
+  // nm: true → filtresiz listelenir (grup içinde f: 1 olanlar yine filtreden geçer).
+  // d: 1 → varsayılan seçimde.
+  // q: JCR (Clarivate) quartile, kategorideki en iyi dilim; yaklaşık 2024 verisi — yıllık
+  // değişir, gerekirse burada güncelleyin. q yoksa henüz indekslenmemiş/quartile'i yok.
+  var CATALOG = [
+    { id: "nm", label: "Nükleer tıp & moleküler görüntüleme", nm: true, journals: [
+      { ta: "J Nucl Med", d: 1, q: 1 }, { ta: "Eur J Nucl Med Mol Imaging", d: 1, q: 1 },
+      { ta: "Clin Nucl Med", d: 1, q: 1 }, { ta: "Semin Nucl Med", d: 1, q: 1 },
+      { ta: "EJNMMI Res", d: 1, q: 2 }, { ta: "EJNMMI Phys", d: 1, q: 2 }, { ta: "EJNMMI Radiopharm Chem", d: 1, q: 2 },
+      { ta: "Ann Nucl Med", d: 1, q: 3 }, { ta: "Nucl Med Commun", d: 1, q: 3 }, { ta: "J Nucl Cardiol", d: 1, q: 2 },
+      { ta: "Mol Imaging Biol", d: 1, q: 2, f: 1 }, { ta: "Nucl Med Biol", d: 1, q: 2 }, { ta: "PET Clin", d: 1, q: 2 },
+      { ta: "Theranostics", d: 1, q: 1, f: 1 },
+      { ta: "Q J Nucl Med Mol Imaging", q: 3 }, { ta: "Nuklearmedizin", q: 4 },
+      { ta: "Cancer Biother Radiopharm", q: 3, f: 1 }, { ta: "J Nucl Med Technol", q: 4 },
+      { ta: "Eur J Hybrid Imaging", q: 3 }, { ta: "Radiopharmaceuticals" }
+    ]},
+    { id: "rad", label: "Radyoloji & girişimsel", journals: [
+      { ta: "Radiology", d: 1, q: 1 }, { ta: "Eur Radiol", q: 1 }, { ta: "Radiographics", q: 1 },
+      { ta: "AJR Am J Roentgenol", q: 1 }, { ta: "Invest Radiol", q: 1 }, { ta: "J Magn Reson Imaging", q: 1 },
+      { ta: "Insights Imaging", q: 1 }, { ta: "Eur J Radiol", q: 2 }, { ta: "Korean J Radiol", q: 1 },
+      { ta: "J Vasc Interv Radiol", q: 2 }, { ta: "Cardiovasc Intervent Radiol", q: 2 }
+    ]},
+    { id: "onc", label: "Onkoloji", journals: [
+      { ta: "Lancet Oncol", d: 1, q: 1 }, { ta: "JAMA Oncol", d: 1, q: 1 }, { ta: "J Clin Oncol", d: 1, q: 1 },
+      { ta: "Ann Oncol", d: 1, q: 1 }, { ta: "Nat Rev Clin Oncol", d: 1, q: 1 }, { ta: "Clin Cancer Res", d: 1, q: 1 },
+      { ta: "Nat Cancer", d: 1, q: 1 },
+      { ta: "CA Cancer J Clin", q: 1 }, { ta: "Cancer Cell", q: 1 }, { ta: "J Natl Cancer Inst", q: 1 },
+      { ta: "Eur J Cancer", q: 1 }, { ta: "Cancer Res", q: 1 }, { ta: "Neuro Oncol", q: 1 },
+      { ta: "Cancer", q: 1, x: 1 }, { ta: "Br J Cancer", q: 1, x: 1 }, { ta: "J Thorac Oncol", q: 1, x: 1 }
+    ]},
+    { id: "gen", label: "Genel tıp & temel bilim", journals: [
+      { ta: "N Engl J Med", d: 1, q: 1 }, { ta: "Lancet", d: 1, q: 1 }, { ta: "JAMA", d: 1, q: 1 },
+      { ta: "Nature", d: 1, q: 1 }, { ta: "Nat Med", d: 1, q: 1 }, { ta: "Sci Transl Med", d: 1, q: 1 },
+      { ta: "BMJ", q: 1 }, { ta: "Ann Intern Med", q: 1 }, { ta: "JAMA Intern Med", q: 1 },
+      { ta: "Science", q: 1 }, { ta: "Cell", q: 1 }, { ta: "PLoS Med", q: 1 }, { ta: "JAMA Netw Open", q: 1, x: 1 }
+    ]},
+    { id: "endo", label: "Endokrin & tiroid", journals: [
+      { ta: "Thyroid", q: 1 }, { ta: "J Clin Endocrinol Metab", q: 1 }, { ta: "Eur J Endocrinol", q: 1 },
+      { ta: "Lancet Diabetes Endocrinol", q: 1 }, { ta: "Endocr Relat Cancer", q: 2 }, { ta: "J Endocrinol Invest", q: 2 }
+    ]},
+    { id: "card", label: "Kardiyoloji", journals: [
+      { ta: "Circulation", q: 1 }, { ta: "Eur Heart J", q: 1 }, { ta: "J Am Coll Cardiol", q: 1 },
+      { ta: "JACC Cardiovasc Imaging", q: 1 }, { ta: "Circ Cardiovasc Imaging", q: 1 },
+      { ta: "Eur Heart J Cardiovasc Imaging", q: 1 }, { ta: "JAMA Cardiol", q: 1 }, { ta: "Heart", q: 1 },
+      { ta: "Eur J Heart Fail", q: 1, x: 1 }, { ta: "JACC Heart Fail", q: 1, x: 1 }, { ta: "JACC CardioOncol", q: 1, x: 1 }
+    ]},
+    { id: "uro", label: "Üroloji", journals: [
+      { ta: "Eur Urol", d: 1, q: 1 }, { ta: "Eur Urol Oncol", q: 1 }, { ta: "J Urol", q: 1 },
+      { ta: "BJU Int", q: 1 }, { ta: "Prostate Cancer Prostatic Dis", q: 1 }
+    ]},
+    { id: "neu", label: "Nöroloji & psikiyatri", journals: [
+      { ta: "Brain", q: 1 }, { ta: "Neurology", q: 1 }, { ta: "Lancet Neurol", q: 1 }, { ta: "JAMA Neurol", q: 1 },
+      { ta: "Alzheimers Dement", q: 1 }, { ta: "J Neurol Neurosurg Psychiatry", q: 1 }, { ta: "Mov Disord", q: 1 },
+      { ta: "Ann Neurol", q: 1, x: 1 }, { ta: "Epilepsia", q: 1, x: 1 }, { ta: "Alzheimers Res Ther", q: 1, x: 1 },
+      { ta: "JAMA Psychiatry", q: 1, x: 1 }, { ta: "Biol Psychiatry", q: 1, x: 1 }, { ta: "Mol Psychiatry", q: 1, x: 1 }
+    ]},
+    { id: "basic", label: "Temel bilim & radyokimya", journals: [
+      { ta: "J Med Chem", q: 1 }, { ta: "Bioconjug Chem", q: 1 }, { ta: "Mol Pharm", q: 1 },
+      { ta: "Nat Biomed Eng", q: 1 }, { ta: "Nat Chem Biol", q: 1 }, { ta: "J Am Chem Soc", q: 1 },
+      { ta: "Angew Chem Int Ed Engl", q: 1 }, { ta: "Nat Commun", q: 1 }, { ta: "Sci Adv", q: 1 },
+      { ta: "Eur J Med Chem", q: 1, x: 1 }, { ta: "J Control Release", q: 1, x: 1 }, { ta: "ACS Nano", q: 1, x: 1 }
+    ]},
+    { id: "phys", label: "Fizyoloji & metabolizma", journals: [
+      { ta: "Cell Metab", d: 1, q: 1 }, { ta: "Nat Metab", d: 1, q: 1 }, { ta: "J Clin Invest", d: 1, q: 1 },
+      { ta: "Proc Natl Acad Sci U S A", d: 1, q: 1 }, { ta: "J Cereb Blood Flow Metab", d: 1, q: 1 },
+      { ta: "Neuroimage", d: 1, q: 1 }, { ta: "J Physiol", d: 1, q: 1 }, { ta: "Diabetes", d: 1, q: 1 }
+    ]},
+    { id: "hem", label: "Hematoloji", journals: [
+      { ta: "Blood", q: 1, x: 1 }, { ta: "Lancet Haematol", q: 1, x: 1 }, { ta: "Leukemia", q: 1, x: 1 },
+      { ta: "Haematologica", q: 1, x: 1 }, { ta: "Blood Adv", q: 1, x: 1 }, { ta: "J Hematol Oncol", q: 1, x: 1 }
+    ]},
+    { id: "rtai", label: "Radyoterapi, görüntü işleme & YZ", journals: [
+      { ta: "Int J Radiat Oncol Biol Phys", q: 1, x: 1 }, { ta: "Radiother Oncol", q: 1, x: 1 },
+      { ta: "IEEE Trans Med Imaging", q: 1, x: 1 }, { ta: "Med Image Anal", q: 1, x: 1 },
+      { ta: "NPJ Digit Med", q: 1, x: 1 }, { ta: "Lancet Digit Health", q: 1, x: 1 }
+    ]},
+    { id: "misc", label: "Enfeksiyon, romatoloji, nefroloji & cerrahi", journals: [
+      { ta: "Clin Infect Dis", q: 1, x: 1 }, { ta: "Lancet Infect Dis", q: 1, x: 1 },
+      { ta: "Ann Rheum Dis", q: 1, x: 1 }, { ta: "Arthritis Rheumatol", q: 1, x: 1 },
+      { ta: "Kidney Int", q: 1, x: 1 }, { ta: "J Am Soc Nephrol", q: 1, x: 1 },
+      { ta: "Ann Surg", q: 1, x: 1 }, { ta: "JAMA Surg", q: 1, x: 1 }
+    ]},
+    { id: "gi", label: "Gastroenteroloji & hepatoloji", journals: [
+      { ta: "Gastroenterology", q: 1 }, { ta: "J Hepatol", q: 1 }, { ta: "Hepatology", q: 1 },
+      { ta: "Gut", q: 1 }, { ta: "Liver Cancer", q: 1 }
+    ]}
+  ];
+
+  var GROUP_OF = {};   // ta -> grup id
+  var IS_NM = {};      // ta -> filtresiz mi
+  var Q_OF = {};       // küçük harf dergi kısaltması -> quartile
+  var GROUP_LC = {};   // küçük harf dergi kısaltması -> grup id
+  // Bu gruplarda tek bir güçlü nükleer tıp geçişi yeterli: genel tıp / temel bilim / fizyoloji
+  // yazılarında PET vb. çoğu zaman yöntem olarak bir kez geçer ama fizyolojik çıkarım taşır.
+  var NO_WEAK = { gen: 1, basic: 1, phys: 1 };
+  var DEFAULT_JOURNALS = [];
+  CATALOG.forEach(function (g) {
+    g.journals.forEach(function (j) {
+      GROUP_OF[j.ta] = g.id;
+      IS_NM[j.ta] = !!g.nm && !j.f;
+      if (j.q) Q_OF[j.ta.toLowerCase()] = j.q;
+      GROUP_LC[j.ta.toLowerCase()] = g.id;
+      if (j.d) DEFAULT_JOURNALS.push(j.ta);
+    });
+  });
+
+  // Nükleer tıp dergileri filtresiz ve eksiksiz gelsin diye üst sınır geniş tutuldu
+  // (15 NT dergisi gerçek veride ~40 yazı/hafta, ~180 yazı/ay). Aşılırsa ekranda uyarı çıkar.
+  var NM_CAPS = { 3: 200, 7: 400, 14: 600, 30: 1000 };
+  var OTHER_CAPS = { 3: 12, 7: 20, 14: 28, 30: 36 };
+  var WATCH_CAPS = { 3: 30, 7: 50, 14: 70, 30: 90 };
+  var BASIC_CAPS = { 3: 20, 7: 30, 14: 45, 30: 60 };
+  var CHUNK = 15;          // sorgu başına dergi sayısı
+  var GROW_MAX = 300;      // filtreli akışta sınır aşılırsa en çok bu kadarına genişlet
+  var MAX_CHUNKS = 16;     // tek yüklemede en çok istek
+
+  // cs: büyük/küçük harf duyarlı (kısaltmalar), ci: duyarsız (kelimeler).
+  // Eski sürümde /i bayrağı "pet", "tau", "data" gibi sözcükleri; "precursor", "generator",
+  // "Gy", "cardiac", "inflammat" gibi genel terimler de alakasız yazıları etiketliyordu.
+  var TOPICS = [
+    { id: "pet", label: "PET/BT",
+      cs: /\bPET\b/, ci: /positron[- ]emission/i },
+    { id: "spect", label: "SPECT & sintigrafi",
+      cs: /\bSPECT\b|\bCZT\b/, ci: /scintigra|gamma camera|planar imaging|single[- ]photon/i },
+    { id: "thera", label: "Teranostik / RLT",
+      cs: /\b(?:RLT|PRRT|177Lu|225Ac|Lu-177|Ac-225|DOTATATE|DOTATOC)\b/,
+      ci: /theranost|radioligand therap|lutetium|actinium|targeted alpha|alpha[- ]emitter|radionuclide therap|peptide receptor radionuclide/i },
+    { id: "psma", label: "PSMA & prostat",
+      cs: /\bPSMA\b/, ci: /prostat/i },
+    { id: "thyroid", label: "Tiroid & RAI",
+      cs: /\bI-131\b|\b131I\b|\bRAI\b/, ci: /thyroid|radioiodine|radioactive iodine|Graves|thyroglobulin/i },
+    { id: "dosim", label: "Dozimetri",
+      ci: /dosimetr|absorbed dose|organ dose|activity quantification/i },
+    { id: "tare", label: "Radyoembolizasyon",
+      cs: /\bTARE\b|\bSIRT\b|\b90Y\b|\bY-90\b/, ci: /radioemboli|yttrium-90|selective internal radiation/i },
+    { id: "cardio", label: "Kardiyoloji",
+      cs: /\bMPI\b|\bMBF\b|\bATTR\b|\bCZT\b/,
+      ci: /myocardial (?:perfusion|blood flow|viability|ischemi|infarct)|coronary (?:flow reserve|artery disease)|cardiomyopath|cardiac (?:amyloid|sarcoid|PET|SPECT|imaging|innervation)|perfusion imaging/i },
+    { id: "neuro", label: "Nöro",
+      cs: /\bDAT\b|\bDaTscan\b/,
+      ci: /dementia|Alzheimer|Parkinson|epilep|neurodegenerat|amyloid PET|tau PET|dopamine transporter|ioflupane|glioma|glioblastoma|brain (?:PET|SPECT|perfusion|metabolism)/i },
+    { id: "fdg", label: "FDG onkoloji",
+      cs: /\bFDG\b|\bSUV(?:max|peak|mean)?\b|\bMTV\b|\bTLG\b/, ci: /fluorodeoxyglucose|metabolic tumou?r volume|total lesion glycolysis/i },
+    { id: "radiochem", label: "Radyofarmasi",
+      ci: /radiochemi|radiolabel|radiosynthes|radiofluorinat|cyclotron|radionuclide production|radiopharmaceutical production|automated synthesis|chelator|68Ge\/68Ga generator|99Mo\/99mTc/i },
+    { id: "ai", label: "Yapay zekâ",
+      ci: /deep learning|machine learning|artificial intelligence|neural network|radiomic|convolutional|large language model|foundation model/i },
+    { id: "infect", label: "Enfeksiyon & inflamasyon",
+      cs: /\bFUO\b/, ci: /infection|endocarditis|prosthetic (?:joint|valve)|leukocyte scintigra|white blood cell|osteomyelitis|vasculitis|fever of unknown origin|sarcoidosis/i },
+    { id: "target", label: "Yeni hedef & vektör",
+      cs: /\bCXCR4\b|\bGRPR\b|\bDLL3\b|\bFAP\b(?=[- ](?:target|inhibitor|ligand|express))/,
+      ci: /fibroblast activation protein|somatostatin receptor|gastrin-releasing peptide|nectin-4|carbonic anhydrase IX|claudin 18\.2|glypican-3|folate receptor|nanobod|affibod|minibod|pretarget|bioorthogonal/i },
+    { id: "radiobio", label: "Radyobiyoloji",
+      ci: /radiobiolog|radiosensiti|radioresist|DNA damage response|alpha particle|Auger electron|abscopal/i },
+    { id: "cfd", label: "CFD & hemodinami",
+      cs: /\bCFD\b/, ci: /computational fluid dynamic|computational ha?emodynamic|fluid-structure interaction|lattice Boltzmann|particle tracking|Windkessel|reservoir[- ]wave|microsphere (?:distribution|transport)/i },
+    { id: "peds", label: "Pediatri",
+      ci: /p(?:a)?ediatric|children|infant|neonat|adolescen/i }
+  ];
+  function topicHit(t, text) {
+    return !!((t.cs && t.cs.test(text)) || (t.ci && t.ci.test(text)));
+  }
+
+  // Takip sorgusu önerileri (tek tıkla eklenir)
+  var CFD_WATCH = [
+    { name: "CFD · TARE/karaciğer", query: '("computational fluid dynamics"[tiab] OR CFD[tiab] OR "particle tracking"[tiab] OR "microsphere distribution"[tiab] OR "microsphere transport"[tiab] OR "hemodynamic model*"[tiab] OR "haemodynamic model*"[tiab] OR "reservoir-wave"[tiab] OR "reservoir wave"[tiab] OR Windkessel[tiab]) AND (hepatic[tiab] OR liver[tiab] OR radioemboli*[tiab] OR TARE[tiab] OR SIRT[tiab] OR "yttrium-90"[tiab] OR 90Y[tiab] OR microsphere*[tiab] OR chemoemboli*[tiab])',
+      oa: '("computational fluid dynamics" OR CFD OR "particle tracking" OR "microsphere transport" OR "microsphere distribution" OR "hemodynamic model" OR "reservoir-wave" OR Windkessel) AND (hepatic OR liver OR radioembolization OR "yttrium-90" OR chemoembolization) AND (artery OR arterial OR blood OR vascular OR hemodynamic OR haemodynamic OR embolization OR radioembolization)' },
+    { name: "CFD · hemodinami (tümü)", query: '("computational fluid dynamics"[tiab] OR "computational hemodynamic*"[tiab] OR "computational haemodynamic*"[tiab] OR "fluid-structure interaction"[tiab] OR "lattice Boltzmann"[tiab] OR (CFD[tiab] AND (flow[tiab] OR hemodynamic*[tiab] OR haemodynamic*[tiab] OR simulation*[tiab])))',
+      oa: '("computational fluid dynamics" OR CFD OR "fluid-structure interaction" OR "lattice Boltzmann") AND (blood OR hemodynamic OR haemodynamic OR artery OR arterial OR aneurysm OR vascular OR stent OR aorta OR hepatic OR microspheres)',
+      oaCore: true }
+  ];
+  var WATCH_SUGGEST = CFD_WATCH.concat([
+    { name: "Lu-PSMA yanıt", query: 'PSMA[tiab] AND (lutetium[tiab] OR 177Lu[tiab] OR radioligand[tiab]) AND (response[tiab] OR prognos*[tiab] OR FDG[tiab] OR survival[tiab])' },
+    { name: "HCC · TARE/FDG", query: '(hepatocellular[tiab] OR HCC[tiab]) AND (radioembolization[tiab] OR TARE[tiab] OR SIRT[tiab] OR 90Y[tiab] OR "yttrium-90"[tiab] OR FDG[tiab] OR MAA[tiab])' },
+    { name: "CZT MPS", query: '(CZT[tiab] OR "cadmium zinc telluride"[tiab] OR "myocardial perfusion"[tiab]) AND (SPECT[tiab] OR scintigraph*[tiab])' },
+    { name: "PET radyomik", query: '(radiomic*[tiab] OR "deep learning"[tiab] OR "machine learning"[tiab]) AND (PET[tiab] OR SPECT[tiab] OR FDG[tiab] OR PSMA[tiab])' },
+    { name: "Paraneoplastik FDG", query: 'paraneoplastic[tiab] AND (PET[tiab] OR FDG[tiab])' },
+    { name: "Yeni teranostik ajanlar", query: '(theranostic*[tiab] OR radioligand[tiab] OR "targeted alpha"[tiab] OR 225Ac[tiab] OR FAPI[tiab]) AND ("first-in-human"[tiab] OR preclinical[tiab] OR "phase 1"[tiab] OR "phase I"[tiab])' }
+  ]);
+
+  var WINDOWS = [{ d: 3, label: "3 gün" }, { d: 7, label: "7 gün" }, { d: 14, label: "14 gün" }, { d: 30, label: "30 gün" }];
+  var THEMES = [{ id: "system", label: "Sistem" }, { id: "light", label: "Açık" }, { id: "dark", label: "Koyu" }];
+
+  var SEEN_CAP = 4000;
+
+  var state = {
+    days: 7,
+    theme: "system",
+    journals: DEFAULT_JOURNALS.slice(),
+    pendingJournals: null,
+    nmFilter: true,
+    topics: {},
+    q: "",
+    hideRead: false,
+    readKeep: {},
+    weakOpen: false,
+    noteOpen: {},
+    noteDraft: {},
+    view: { type: "feed" },
+    savedGroup: "all",
+    articles: new Map(),
+    fresh: {},
+    cache: {},
+    loading: false,
+    runId: 0,
+    stampAt: null,
+    expected: 0
+  };
+
+  var store = { saved: {}, read: {}, seen: {}, seenList: [], watch: [], groups: [] };
+
+  var el = {};
+  ["stamp", "refresh", "help-btn", "help-panel", "help-close", "theme-seg", "window-seg", "period-label", "journal-btn", "journal-n",
+   "journal-panel", "jp-groups", "jp-count", "jp-apply", "jp-nmfilter",
+   "watch-row", "watch-form", "wf-name", "wf-query", "wf-add", "wf-cancel", "wf-suggest",
+   "group-row", "group-form", "gf-name", "gf-add", "gf-cancel",
+   "topics", "q", "feed", "messages", "status", "lit"].forEach(function (id) {
+    el[id.replace(/-(\w)/g, function (m, c) { return c.toUpperCase(); })] = document.getElementById(id);
+  });
+
+  /* ---------- kalıcı depolama ---------- */
+  function readLS(key, fallback) {
+    try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+    catch (e) { return fallback; }
+  }
+  function writeLS(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* kota / özel pencere */ }
+  }
+
+  function loadStore() {
+    var p = readLS("ntg.prefs", null);
+    if (p) {
+      if (typeof p.days === "number" && [3, 7, 14, 30].indexOf(p.days) >= 0) state.days = p.days;
+      if (p.topics && typeof p.topics === "object") state.topics = p.topics;
+      if (["system", "light", "dark"].indexOf(p.theme) >= 0) state.theme = p.theme;
+      if (typeof p.nmFilter === "boolean") state.nmFilter = p.nmFilter;
+      state.hideRead = !!p.hideRead;
+      state.weakOpen = !!p.weakOpen;
+    }
+    var js = readLS("ntg.journals", null);
+    if (Array.isArray(js)) {
+      var valid = js.filter(function (ta) { return GROUP_OF[ta]; });
+      if (valid.length) state.journals = valid;
+    }
+    store.saved = readLS("ntg.saved", {}) || {};
+    (readLS("ntg.read", []) || []).forEach(function (id) { store.read[id] = 1; });
+    store.seenList = readLS("ntg.seen", []) || [];
+    store.seenList.forEach(function (id) { store.seen[id] = 1; });
+    store.watch = readLS("ntg.watch", []) || [];
+    store.groups = readLS("ntg.groups", []) || [];
+    // Fizyoloji & metabolizma grubu mevcut dergi seçimine bir kez eklenir
+    if (!readLS("ntg.physSeeded", 0)) {
+      CATALOG.filter(function (g) { return g.id === "phys"; })[0].journals.forEach(function (j) {
+        if (state.journals.indexOf(j.ta) < 0) state.journals.push(j.ta);
+      });
+      writeLS("ntg.journals", state.journals);
+      writeLS("ntg.physSeeded", 1);
+    }
+    // Ekim 2026'da eklenen Q1 dergiler (x: 1) mevcut seçime bir kez eklenir
+    if (!readLS("ntg.q1MoreSeeded", 0)) {
+      CATALOG.forEach(function (g) { g.journals.forEach(function (j) {
+        if (j.x && state.journals.indexOf(j.ta) < 0) state.journals.push(j.ta);
+      }); });
+      writeLS("ntg.journals", state.journals);
+      writeLS("ntg.q1MoreSeeded", 1);
+    }
+    // CFD takip sorguları bir kez eklenir; silinirse geri gelmez
+    if (!readLS("ntg.cfdSeeded", 0)) {
+      CFD_WATCH.forEach(function (c, i) {
+        if (!store.watch.some(function (w) { return w.query === c.query; }))
+          store.watch.push({ id: "wcfd" + i, name: c.name, query: c.query });
+      });
+      writeLS("ntg.watch", store.watch);
+      writeLS("ntg.cfdSeeded", 1);
+    }
+    // son açık sekme geri yüklenir
+    if (p && p.view && typeof p.view === "object") {
+      var v = p.view;
+      if (["feed", "basic", "lit", "saved"].indexOf(v.type) >= 0) state.view = { type: v.type };
+      else if (v.type === "watch" && store.watch.some(function (w) { return w.id === v.id; })) state.view = { type: "watch", id: v.id };
+    }
+    if (p && typeof p.savedGroup === "string") state.savedGroup = p.savedGroup;
+  }
+  function savePrefs() {
+    writeLS("ntg.prefs", {
+      days: state.days, topics: state.topics, theme: state.theme,
+      nmFilter: state.nmFilter, hideRead: state.hideRead, weakOpen: state.weakOpen,
+      view: state.view, savedGroup: state.savedGroup
+    });
+  }
+  function saveJournals() { writeLS("ntg.journals", state.journals); }
+  function saveSaved() { writeLS("ntg.saved", store.saved); }
+  function saveRead() { writeLS("ntg.read", Object.keys(store.read)); }
+  function saveSeen() {
+    if (store.seenList.length > SEEN_CAP) store.seenList = store.seenList.slice(-SEEN_CAP / 2);
+    writeLS("ntg.seen", store.seenList);
+  }
+  function saveWatch() { writeLS("ntg.watch", store.watch); }
+  function saveGroups() { writeLS("ntg.groups", store.groups); }
+
+  /* ---------- tema ---------- */
+  function applyTheme() {
+    if (state.theme === "system") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", state.theme);
+    el.themeSeg.innerHTML = THEMES.map(function (t) {
+      return '<button type="button" data-theme="' + t.id + '" aria-pressed="' + (state.theme === t.id) + '">' + t.label + "</button>";
+    }).join("");
+  }
+
+  /* ---------- yardımcılar ---------- */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function fmtDay(d) { return d.getFullYear() + "/" + pad(d.getMonth() + 1) + "/" + pad(d.getDate()); }
+
+  var MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  function parseDate(pd) {
+    if (!pd) return null;
+    var y = parseInt(pd.year, 10);
+    if (!y) return null;
+    var m = pd.month ? (parseInt(pd.month, 10) || MONTHS[String(pd.month).slice(0, 3).toLowerCase()] || 1) : 1;
+    var d = pd.day ? (parseInt(pd.day, 10) || 1) : 1;
+    return { y: y, m: m, d: d, val: y * 10000 + m * 100 + d, hasDay: !!pd.day };
+  }
+  var TR_MONTHS = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+  function fmtDateTR(dt) {
+    if (!dt) return "tarih yok";
+    if (!dt.hasDay) return TR_MONTHS[dt.m - 1] + " " + dt.y;
+    return dt.d + " " + TR_MONTHS[dt.m - 1] + " " + dt.y;
+  }
+  function fmtClock(ms) {
+    var d = new Date(ms);
+    return pad(d.getDate()) + "." + pad(d.getMonth() + 1) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function errorCopy(err) {
+    var code = err && err.code ? err.code : "upstream_error";
+    switch (code) {
+      case "offline": return { t: "İnternet bağlantısı yok", m: "Bağlantı geri geldiğinde Yenile'ye basın." };
+      case "network": return { t: "PubMed'e ulaşılamadı", m: "Ağ engeli veya geçici kesinti olabilir. Kısa bir süre sonra Yenile'ye basın." };
+      case "rate_limited": return { t: "PubMed istekleri sınırladı", m: "NCBI saniyede 3 istek kabul eder. Birkaç saniye bekleyip Yenile'ye basın." };
+      case "server_unavailable": return { t: "PubMed şu anda yanıt vermiyor", m: "Kısa bir süre sonra Yenile'ye basın; önceki liste ekranda kalır." };
+      case "bad_query": return { t: "PubMed sorguyu reddetti", m: (err && err.message) ? String(err.message).slice(0, 220) : "Sorgu çalıştırılamadı." };
+      default: return { t: "Veri alınamadı", m: (err && err.message) ? String(err.message).slice(0, 220) : "Bilinmeyen bir hata oluştu." };
+    }
+  }
+
+  /* ---------- NCBI E-utilities (saniyede 3 istek sınırı) ---------- */
+  var nextSlot = 0;
+  function throttle() {
+    var now = Date.now();
+    var at = Math.max(now, nextSlot);
+    nextSlot = at + 370;
+    return sleep(at - now);
+  }
+
+  // Uzun sorgularda GET adresi sınırı aşmasın diye form gövdesiyle POST (önizleme isteği gerektirmez)
+  function request(url, asText) {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      var off = new Error("offline"); off.code = "offline"; return Promise.reject(off);
+    }
+    return throttle().then(function () {
+      if (url.length > 1900 && url.indexOf("?") > 0) {
+        var i = url.indexOf("?");
+        return fetch(url.slice(0, i), {
+          method: "POST", cache: "no-store",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: url.slice(i + 1)
+        });
+      }
+      return fetch(url, { cache: "no-store" });
+    }).then(function (r) {
+      if (!r.ok) {
+        var e = new Error("HTTP " + r.status);
+        e.code = r.status === 429 ? "rate_limited" : (r.status >= 500 ? "server_unavailable" : "bad_query");
+        e.retryable = r.status === 429 || r.status >= 500;
+        throw e;
+      }
+      return asText ? r.text() : r.json();
+    }, function (netErr) {
+      if (netErr && netErr.code) throw netErr;
+      var e = new Error("Ağ hatası"); e.code = "network"; e.retryable = true; throw e;
+    });
+  }
+
+  function withRetry(fn) {
+    return fn().catch(function (err) {
+      if (!err || !err.retryable) throw err;
+      return sleep(1200 + Math.random() * 500).then(fn);
+    });
+  }
+
+  function esearch(term, days, retmax) {
+    var to = new Date();
+    var from = new Date(to.getTime() - (days - 1) * 86400000);
+    var url = EUTILS + "esearch.fcgi?db=pubmed&retmode=json&sort=date&datetype=edat" +
+      "&mindate=" + encodeURIComponent(fmtDay(from)) +
+      "&maxdate=" + encodeURIComponent(fmtDay(to)) +
+      "&retmax=" + retmax +
+      "&term=" + encodeURIComponent(term) + TOOL_ID;
+    return withRetry(function () { return request(url, false); }).then(function (data) {
+      var r = (data && data.esearchresult) || {};
+      if (r.ERROR) { var e = new Error(String(r.ERROR)); e.code = "bad_query"; throw e; }
+      var ids = Array.isArray(r.idlist) ? r.idlist.map(String) : [];
+      ids.total = parseInt(r.count, 10) || ids.length;
+      return ids;
+    });
+  }
+
+  /* ---------- PubMed XML ayrıştırma ---------- */
+  function text(node, sel) { var n = node.querySelector(sel); return n ? n.textContent.trim() : ""; }
+
+  function abstractOf(art) {
+    var parts = art.querySelectorAll("Abstract > AbstractText, OtherAbstract > AbstractText");
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var label = parts[i].getAttribute("Label");
+      var body = parts[i].textContent.trim();
+      if (!body) continue;
+      out.push(label ? label.toUpperCase() + ": " + body : body);
+    }
+    return out.join("\n\n");
+  }
+
+  function pubDateOf(art) {
+    var ad = art.querySelector("Article > ArticleDate");
+    if (ad) return { year: text(ad, "Year"), month: text(ad, "Month"), day: text(ad, "Day") };
+    var pd = art.querySelector("Journal > JournalIssue > PubDate");
+    if (!pd) return null;
+    var medline = text(pd, "MedlineDate");
+    if (medline) {
+      var my = medline.match(/\d{4}/);
+      var mm = medline.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/i);
+      return { year: my ? my[0] : "", month: mm ? mm[0] : "", day: "" };
+    }
+    return { year: text(pd, "Year"), month: text(pd, "Month"), day: text(pd, "Day") };
+  }
+
+  function authorsOf(art) {
+    var nodes = art.querySelectorAll("AuthorList > Author");
+    var out = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var a = nodes[i];
+      var last = text(a, "LastName") || text(a, "CollectiveName");
+      if (!last) continue;
+      out.push({ last_name: last, fore_name: text(a, "ForeName"), initials: text(a, "Initials") });
+    }
+    return out;
+  }
+
+  function parseArticles(xmlText) {
+    var doc = new DOMParser().parseFromString(xmlText, "application/xml");
+    if (doc.querySelector("parsererror")) return [];
+    var nodes = doc.querySelectorAll("PubmedArticle");
+    var out = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      var pmid = text(node, "MedlineCitation > PMID");
+      if (!pmid) continue;
+
+      var doi = "";
+      var ids = node.querySelectorAll("ArticleIdList > ArticleId");
+      for (var k = 0; k < ids.length; k++) {
+        if (ids[k].getAttribute("IdType") === "doi") { doi = ids[k].textContent.trim(); break; }
+      }
+      if (!doi) {
+        var elo = node.querySelectorAll("ELocationID");
+        for (var m = 0; m < elo.length; m++) {
+          if (elo[m].getAttribute("EIdType") === "doi") { doi = elo[m].textContent.trim(); break; }
+        }
+      }
+
+      var pmcid = "";
+      var pids = node.querySelectorAll("PubmedData > ArticleIdList > ArticleId");
+      for (var q = 0; q < pids.length; q++) {
+        if (pids[q].getAttribute("IdType") === "pmc") { pmcid = pids[q].textContent.trim(); break; }
+      }
+
+      var types = [];
+      var pt = node.querySelectorAll("PublicationTypeList > PublicationType");
+      for (var p = 0; p < pt.length; p++) types.push(pt[p].textContent.trim());
+
+      out.push({
+        identifiers: { pmid: pmid, doi: doi, pmcid: pmcid },
+        title: text(node, "Article > ArticleTitle").replace(/\s+/g, " "),
+        abstract: abstractOf(node),
+        authors: authorsOf(node),
+        journal: {
+          iso_abbreviation: text(node, "Journal > ISOAbbreviation"),
+          title: text(node, "Journal > Title")
+        },
+        publication_date: pubDateOf(node),
+        article_types: types
+      });
+    }
+    return out;
+  }
+
+  function efetch(pmids) {
+    var url = EUTILS + "efetch.fcgi?db=pubmed&retmode=xml&id=" + encodeURIComponent(pmids.join(",")) + TOOL_ID;
+    return withRetry(function () { return request(url, true); }).then(parseArticles);
+  }
+
+  /* ---------- içerik analizi ---------- */
+  function haystack(a) {
+    var authors = (a.authors || []).map(function (x) { return (x.fore_name || "") + " " + (x.last_name || ""); }).join(" ");
+    return [a.title || "", a.abstract || "", authors, (a.journal && a.journal.iso_abbreviation) || "", (a.journal && a.journal.title) || ""].join(" ").toLowerCase();
+  }
+  function topicsFor(a) {
+    var t = (a.title || "") + " " + (a.abstract || "");
+    var out = [];
+    TOPICS.forEach(function (x) { if (topicHit(x, t)) out.push(x.id); });
+    return out;
+  }
+  // Nükleer tıp ilişki puanı: başlıkta geçerse 3, özetteki her geçiş 1 (en çok 3).
+  // Birbirine yakın terimler ("PSMA PET", "68Ga-PSMA PET/CT") tek geçiş sayılır.
+  function countStrong(s) {
+    if (!s) return 0;
+    var plastic = PLASTIC_RE.test(s);
+    var pos = [], m;
+    NM_STRONG_CS.lastIndex = 0;
+    while ((m = NM_STRONG_CS.exec(s))) { if (!(plastic && m[0] === "PET")) pos.push([m.index, m.index + m[0].length]); }
+    NM_STRONG_CI.lastIndex = 0;
+    while ((m = NM_STRONG_CI.exec(s))) pos.push([m.index, m.index + m[0].length]);
+    pos.sort(function (x, y) { return x[0] - y[0]; });
+    var n = 0, end = -999;
+    pos.forEach(function (p) { if (p[0] - end > 12) n++; end = Math.max(end, p[1]); });
+    return n;
+  }
+  function nmScore(a) {
+    var inTitle = countStrong(a.title || "");
+    return (inTitle ? 3 : 0) + Math.min(3, countStrong(a.abstract || ""));
+  }
+  function typeTag(a) {
+    var types = a.article_types || [];
+    var map = [
+      [/Review|Systematic Review|Meta-Analysis/i, "Derleme"],
+      [/Clinical Trial|Randomized/i, "Klinik çalışma"],
+      [/Editorial|Comment/i, "Editoryal"],
+      [/Erratum|Retract|Correction/i, "Düzeltme"],
+      [/Case Reports/i, "Olgu"],
+      [/Guideline|Practice Guideline/i, "Kılavuz"]
+    ];
+    for (var i = 0; i < map.length; i++) {
+      for (var j = 0; j < types.length; j++) {
+        if (map[i][0].test(types[j])) return map[i][1];
+      }
+    }
+    return null;
+  }
+  function hydrate(a, scope) {
+    var s = scope || a.__scope || "nm";
+    if (s === "core") s = "nm";
+    if (s === "general") s = "other";
+    a.__scope = s;
+    a.__date = parseDate(a.publication_date);
+    a.__topics = topicsFor(a);
+    a.__hay = haystack(a);
+    // yalnız filtreyle gelen yazılarda: başlıkta yok ve özette tek geçiş → yan eşleşme
+    var sc = s === "other" ? nmScore(a) : 9;
+    var jl = String((a.journal && a.journal.iso_abbreviation) || "").replace(/\./g, "").toLowerCase();
+    a.__weak = s === "other" && sc < 2 && !(NO_WEAK[GROUP_LC[jl]] && sc >= 1);
+    return a;
+  }
+
+  /* ---------- OpenAlex: PubMed dışı yayınlar + açık erişim tam metin ---------- */
+  var OPENALEX = "https://api.openalex.org/works";
+  var oaLast = 0;
+  function oaGet(qs, gap) {
+    var wait = Math.max(0, oaLast + (gap || 150) - Date.now());
+    oaLast = Date.now() + wait;
+    return sleep(wait).then(function () {
+      return fetch(OPENALEX + "?" + qs, { cache: "no-store" });
+    }).then(function (r) {
+      if (!r.ok) throw new Error("openalex " + r.status);
+      return r.json();
+    });
+  }
+  function isoDay(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function bareDoi(d) { return String(d || "").replace(/^https?:\/\/(dx\.)?doi\.org\//i, "").trim(); }
+  function invertAbstract(inv) {
+    if (!inv) return "";
+    var arr = [];
+    Object.keys(inv).forEach(function (w) { (inv[w] || []).forEach(function (i) { arr[i] = w; }); });
+    return arr.filter(function (x) { return x != null; }).join(" ");
+  }
+  var oaInfo = {};      // doi (küçük harf) -> { url, pdf } | 0 (açık değil)
+  function oaRecord(doi, w) {
+    if (!doi) return;
+    var oa = w.open_access || {}, best = w.best_oa_location || {};
+    var pdf = best.pdf_url || "";
+    var url = pdf || oa.oa_url || best.landing_page_url || "";
+    oaInfo[doi.toLowerCase()] = oa.is_oa && url ? { url: url, pdf: !!pdf } : 0;
+  }
+  function oaToArticle(w) {
+    var id = String(w.id || "").replace(/^https?:\/\/openalex\.org\//, "");
+    var doi = bareDoi(w.doi);
+    oaRecord(doi, w);
+    var pd = String(w.publication_date || "").split("-");
+    var src = (w.primary_location && w.primary_location.source) || {};
+    return {
+      identifiers: { pmid: id, doi: doi, openalex: id },
+      title: String(w.display_name || w.title || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " "),
+      abstract: invertAbstract(w.abstract_inverted_index),
+      authors: (w.authorships || []).map(function (x) {
+        var n = String((x.author && x.author.display_name) || "").trim().split(/\s+/);
+        var last = n.pop() || "";
+        return { last_name: last, fore_name: n.join(" "), initials: "" };
+      }).filter(function (x) { return x.last_name; }),
+      journal: { iso_abbreviation: src.display_name || "", title: src.display_name || "" },
+      publication_date: { year: pd[0] || "", month: pd[1] || "", day: pd[2] || "" },
+      article_types: w.type === "review" ? ["Review"] : (w.type === "preprint" ? ["Preprint"] : []),
+      __oa: true
+    };
+  }
+  // OpenAlex eklenme tarihi filtresi ücretli; yayın tarihine göre, dizinleme gecikmesi için 30 gün pay bırakılır
+  var OA_CAPS = { 3: 40, 7: 50, 14: 60, 30: 100 };
+  function oaWatchWorks(wid) {
+    var w = store.watch.filter(function (x) { return x.id === wid; })[0];
+    if (!w) return null;
+    var c = CFD_WATCH.filter(function (x) { return x.query === w.query && x.oa; })[0];
+    if (!c) return null;
+    var to = new Date();
+    var from = new Date(to.getTime() - (state.days + 30) * 86400000);
+    // geniş sorguda yalnız "çekirdek" (saygın, düzgün dizinlenen) kaynaklar: Zenodo/yağmacı dergi gürültüsünü keser
+    var filter = "title_and_abstract.search:" + c.oa + ",has_pmid:false,is_retracted:false,type:article|review|preprint" +
+      (c.oaCore ? ",primary_location.source.is_core:true" : "") +
+      ",from_publication_date:" + isoDay(from) + ",to_publication_date:" + isoDay(to);
+    var qs = "filter=" + encodeURIComponent(filter) + "&sort=publication_date:desc&per-page=" + (OA_CAPS[state.days] || 50) +
+      "&select=id,doi,display_name,publication_date,primary_location,authorships,abstract_inverted_index,type,open_access,best_oa_location";
+    return oaGet(qs, 1100).then(function (data) {
+      return ((data && data.results) || []).map(oaToArticle).filter(function (a) { return a.title; });
+    });
+  }
+
+  function fullTextHTML(a) {
+    var ids = a.identifiers || {};
+    if (ids.pmcid) {
+      return '<a class="ft" href="https://pmc.ncbi.nlm.nih.gov/articles/' + esc(ids.pmcid) + '/" target="_blank" rel="noopener noreferrer" title="PubMed Central\'da ücretsiz tam metin">PMC tam metin ↗</a>';
+    }
+    var info = ids.doi ? oaInfo[ids.doi.toLowerCase()] : null;
+    if (info) {
+      return '<a class="ft" href="' + esc(info.url) + '" target="_blank" rel="noopener noreferrer" title="Açık erişim kopya (OpenAlex)">' + (info.pdf ? "PDF · açık erişim ↗" : "Açık erişim ↗") + "</a>";
+    }
+    return "";
+  }
+  var oaPending = {}, oaTimer = null, oaBusy = false;
+  function scheduleOA() {
+    clearTimeout(oaTimer);
+    oaTimer = setTimeout(lookupOA, 500);
+  }
+  function lookupOA() {
+    if (oaBusy) { scheduleOA(); return; }
+    var dois = [];
+    state.articles.forEach(function (a) {
+      var ids = a.identifiers || {};
+      var d = (ids.doi || "").toLowerCase();
+      if (!d || ids.pmcid || d in oaInfo || oaPending[d] || /[,|]/.test(d)) return;
+      oaPending[d] = 1; dois.push(d);
+    });
+    if (!dois.length) return;
+    oaBusy = true;
+    chunk(dois, 50).reduce(function (prev, c) {
+      return prev.then(function () {
+        var qs = "filter=" + encodeURIComponent("doi:" + c.join("|")) + "&per-page=50&select=doi,open_access,best_oa_location";
+        return oaGet(qs, 150).then(function (data) {
+          ((data && data.results) || []).forEach(function (w) { oaRecord(bareDoi(w.doi), w); });
+          c.forEach(function (d) { if (!(d in oaInfo)) oaInfo[d] = 0; delete oaPending[d]; });
+          refreshFullText();
+        }, function () { c.forEach(function (d) { delete oaPending[d]; }); });
+      });
+    }, Promise.resolve()).then(function () { oaBusy = false; });
+  }
+  function refreshFullText() {
+    var nodes = el.feed.querySelectorAll("[data-pmid] .ft-slot");
+    for (var i = 0; i < nodes.length; i++) {
+      var pmid = nodes[i].closest("[data-pmid]").dataset.pmid;
+      var a = state.articles.get(pmid);
+      if (a && !nodes[i].innerHTML) nodes[i].innerHTML = fullTextHTML(a);
+    }
+  }
+
+  /* ---------- "yeni" işaretleme ---------- */
+  function markSeen(pmids) {
+    var firstEver = store.seenList.length === 0;
+    pmids.forEach(function (id) {
+      if (store.seen[id]) return;
+      if (!firstEver) state.fresh[id] = 1;
+      store.seen[id] = 1;
+      store.seenList.push(id);
+    });
+    saveSeen();
+  }
+  function freshCount() {
+    var n = 0;
+    state.articles.forEach(function (a) { if (state.fresh[a.identifiers.pmid]) n++; });
+    return n;
+  }
+
+  /* ---------- kaydet / okundu ---------- */
+  function savedMap() {
+    var map = new Map();
+    Object.keys(store.saved).forEach(function (pmid) {
+      var a = store.saved[pmid];
+      if (a && a.identifiers) map.set(pmid, hydrate(a));
+    });
+    return map;
+  }
+  var unsaveArmed = {};
+  function toggleSave(pmid) {
+    if (store.saved[pmid]) {
+      if (noteOf(pmid) && !unsaveArmed[pmid]) {
+        // notlu makale tek tıkla silinmesin
+        unsaveArmed[pmid] = setTimeout(function () {
+          delete unsaveArmed[pmid];
+          updateItemNode(pmid);
+        }, 3500);
+        var b = el.feed.querySelector('[data-pmid="' + pmid + '"] [data-act="save"]');
+        if (b) b.textContent = "notuyla silinsin mi? tekrar bas";
+        return;
+      }
+      clearTimeout(unsaveArmed[pmid]); delete unsaveArmed[pmid];
+      closeNote(pmid);
+      delete store.saved[pmid];
+    } else {
+      var a = state.articles.get(pmid);
+      if (!a) return;
+      store.saved[pmid] = {
+        identifiers: a.identifiers, title: a.title, abstract: a.abstract,
+        authors: a.authors, journal: a.journal, publication_date: a.publication_date,
+        article_types: a.article_types, __scope: a.__scope, __savedAt: Date.now(), __oa: !!a.__oa,
+        groups: []
+      };
+    }
+    saveSaved();
+    if (state.view.type === "saved") { render(); return; }
+    replaceItemNode(pmid);
+    renderWatchRow();
+  }
+  function replaceItemNode(pmid) {
+    var node = el.feed.querySelector('[data-pmid="' + pmid + '"]');
+    var a = state.articles.get(pmid);
+    if (!node || !a) { updateItemNode(pmid); return; }
+    var open = node.querySelector("details.abs");
+    var wasOpen = open && open.open;
+    var tmp = document.createElement("div");
+    tmp.innerHTML = articleHTML(a);
+    var fresh = tmp.firstChild;
+    if (wasOpen) { var d = fresh.querySelector("details.abs"); if (d) d.open = true; }
+    node.parentNode.replaceChild(fresh, node);
+  }
+
+  /* ---------- kaydedilenler grupları ---------- */
+  function groupName(id) {
+    var g = store.groups.filter(function (x) { return x.id === id; })[0];
+    return g ? g.name : null;
+  }
+  function groupsOf(pmid) {
+    var s = store.saved[pmid];
+    var list = (s && Array.isArray(s.groups)) ? s.groups : [];
+    return list.filter(function (id) { return groupName(id); });
+  }
+  function toggleGroup(pmid, gid) {
+    var s = store.saved[pmid];
+    if (!s) return;
+    if (!Array.isArray(s.groups)) s.groups = [];
+    var i = s.groups.indexOf(gid);
+    if (i >= 0) s.groups.splice(i, 1); else s.groups.push(gid);
+    saveSaved();
+    var node = el.feed.querySelector('[data-pmid="' + pmid + '"] .group-tags');
+    if (node) node.innerHTML = groupTagsHTML(pmid);
+    renderGroupRow();
+  }
+  function addGroup(name) {
+    name = String(name || "").trim();
+    if (!name) return null;
+    var id = "g" + Date.now().toString(36);
+    store.groups.push({ id: id, name: name });
+    saveGroups();
+    return id;
+  }
+  function deleteGroup(gid) {
+    store.groups = store.groups.filter(function (g) { return g.id !== gid; });
+    saveGroups();
+    Object.keys(store.saved).forEach(function (pmid) {
+      var s = store.saved[pmid];
+      if (s && Array.isArray(s.groups)) s.groups = s.groups.filter(function (x) { return x !== gid; });
+    });
+    saveSaved();
+    if (state.savedGroup === gid) state.savedGroup = "all";
+  }
+  function groupTagsHTML(pmid) {
+    return groupsOf(pmid).map(function (gid) {
+      return '<span class="group-tag">' + esc(groupName(gid)) + "</span>";
+    }).join("");
+  }
+  /* ---------- notlar ---------- */
+  function noteOf(pmid) {
+    var s = store.saved[pmid];
+    return (s && typeof s.note === "string") ? s.note : "";
+  }
+  function setNote(pmid, txt) {
+    var s = store.saved[pmid];
+    if (!s) return;
+    txt = String(txt || "").replace(/\s+$/, "");
+    if (txt) { s.note = txt; s.__noteAt = Date.now(); } else { delete s.note; delete s.__noteAt; }
+    saveSaved();
+  }
+  function noteBlockHTML(pmid) {
+    if (!store.saved[pmid]) return "";
+    var note = noteOf(pmid);
+    if (state.noteOpen[pmid]) {
+      var draft = state.noteDraft[pmid] != null ? state.noteDraft[pmid] : note;
+      return '<div class="note-edit">' +
+        '<textarea data-note-input="1" aria-label="Makale notu" placeholder="Kısa not — ör. tez giriş bölümüne; Tablo 2 yöntemi bizim veriye uyar">' + esc(draft) + "</textarea>" +
+        '<div class="ne-row">' +
+          '<button type="button" class="btn-primary" data-note="save">Kaydet</button>' +
+          '<button type="button" data-note="cancel">Vazgeç</button>' +
+          (note ? '<button type="button" data-note="delete">Notu sil</button>' : "") +
+          '<span class="ne-hint">Ctrl/⌘+Enter kaydeder · Esc kapatır</span>' +
+        "</div></div>";
+    }
+    return note ? '<p class="note-view" data-note="open" title="Düzenlemek için tıklayın"><span class="lbl">Not</span>' + esc(note) + "</p>" : "";
+  }
+  function closeNote(pmid) { delete state.noteOpen[pmid]; delete state.noteDraft[pmid]; }
+  function refreshNote(pmid, focus) {
+    var node = el.feed.querySelector('[data-pmid="' + pmid + '"]');
+    if (!node) return;
+    var slot = node.querySelector(".note-slot");
+    if (slot) slot.innerHTML = noteBlockHTML(pmid);
+    var nb = node.querySelector('[data-act="note"]');
+    if (nb) nb.textContent = noteOf(pmid) ? "✎ notu düzenle" : "✎ not ekle";
+    if (focus) {
+      var ta = node.querySelector("textarea[data-note-input]");
+      if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+    }
+  }
+
+  // auto: özet açma / bağlantı tıklama. Bu durumda yazı "Okunmuşları gizle" açıkken de
+  // Yenile'ye ya da görünüm değişene kadar listede (soluk) kalır; düğmeyle işaretlenen hemen gizlenir.
+  function setRead(pmid, on, auto) {
+    if (on) store.read[pmid] = 1; else delete store.read[pmid];
+    saveRead();
+    if (on && auto) state.readKeep[pmid] = 1; else delete state.readKeep[pmid];
+    if (state.hideRead && on && !auto) { render(); return; }
+    updateItemNode(pmid);
+  }
+  function updateItemNode(pmid) {
+    var node = el.feed.querySelector('[data-pmid="' + pmid + '"]');
+    if (!node) return;
+    node.classList.toggle("is-read", !!store.read[pmid]);
+    var sBtn = node.querySelector('[data-act="save"]');
+    if (sBtn) {
+      var on = !!store.saved[pmid];
+      sBtn.textContent = on ? "★ kaydedildi" : "☆ kaydet";
+      sBtn.classList.toggle("on", on);
+    }
+    var rBtn = node.querySelector('[data-act="read"]');
+    if (rBtn) {
+      var ro = !!store.read[pmid];
+      rBtn.textContent = ro ? "✓ okundu" : "okundu işaretle";
+      rBtn.classList.toggle("on", ro);
+    }
+  }
+
+  /* ---------- sorgu üretimi ---------- */
+  function taList(list) { return list.map(function (t) { return '"' + t + '"[ta]'; }).join(" OR "); }
+  function chunk(list, size) {
+    var out = [];
+    for (var i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+    return out;
+  }
+
+  function currentJobs() {
+    if (state.view.type === "watch") {
+      var w = store.watch.filter(function (x) { return x.id === state.view.id; })[0];
+      if (!w) return [];
+      return [{ scope: "watch", term: "(" + w.query + ")" + NOISE_PT, retmax: WATCH_CAPS[state.days] || 40 }];
+    }
+    var nm = [], other = [];
+    state.journals.forEach(function (ta) { (IS_NM[ta] ? nm : other).push(ta); });
+    var jobs = [];
+    if (state.view.type === "basic") {
+      chunk(other, CHUNK).forEach(function (c) {
+        jobs.push({ scope: "basic", term: "(" + taList(c) + ") AND " + BASIC_FILTER + NOISE_PT, retmax: BASIC_CAPS[state.days] || 30 });
+      });
+      return jobs.slice(0, MAX_CHUNKS);
+    }
+    chunk(nm, CHUNK).forEach(function (c) {
+      jobs.push({ scope: "nm", term: "(" + taList(c) + ")" + NOISE_PT, retmax: NM_CAPS[state.days] || 60 });
+    });
+    chunk(other, CHUNK).forEach(function (c) {
+      jobs.push({
+        scope: "other",
+        term: "(" + taList(c) + ")" + (state.nmFilter ? " AND " + NM_FILTER : "") + NOISE_PT,
+        retmax: OTHER_CAPS[state.days] || 20
+      });
+    });
+    return jobs.slice(0, MAX_CHUNKS);
+  }
+
+  /* ---------- yükleme akışı ---------- */
+  function viewKey() {
+    return state.view.type === "watch" ? "watch:" + state.view.id : state.view.type;
+  }
+  function invalidateCache() { state.cache = {}; }
+
+  function load(force) {
+    savePrefs();
+    state.readKeep = {};
+    // görünüm düğmeleri ağ yanıtını beklemeden güncellensin
+    state.loading = false;
+    renderChrome();
+
+    if (state.view.type === "saved") {
+      state.articles = savedMap();
+      state.stampAt = null;
+      el.refresh.disabled = true;
+      el.messages.innerHTML = "";
+      render();
+      tagWatches(Object.keys(store.saved));
+      return;
+    }
+    if (state.view.type === "lit") {
+      state.articles = state.lit.articles;
+      state.stampAt = null;
+      el.refresh.disabled = false;
+      el.messages.innerHTML = "";
+      renderLit();
+      render();
+      scheduleCounts();
+      checkScans();
+      return;
+    }
+
+    var key = viewKey();
+    if (!force && state.cache[key]) {
+      var c = state.cache[key];
+      state.articles = c.articles;
+      state.stampAt = c.stampAt;
+      state.expected = c.expected;
+      el.refresh.disabled = false;
+      el.messages.innerHTML = "";
+      render();
+      tagWatches(Array.from(state.articles.keys()));   // yeni eklenen takip sorguları için
+      return;
+    }
+
+    var run = ++state.runId;
+    state.loading = true;
+    state.articles = new Map();
+    state.stampAt = null;
+    el.refresh.disabled = true;
+    el.messages.innerHTML = "";
+    renderStamp();
+    renderSkeleton();
+
+    var jobs = currentJobs();
+    if (!jobs.length) {
+      state.loading = false;
+      el.refresh.disabled = false;
+      el.messages.innerHTML = state.view.type === "basic"
+        ? '<div class="notice"><h3>Temel bilim için dergi seçili değil</h3><p>Bu akış nükleer tıp dışı dergileri tarar. <b>Dergiler</b>\'den ör. <i>Temel bilim & radyokimya</i> grubunu işaretleyin.</p></div>'
+        : '<div class="notice"><h3>Hiç dergi seçili değil</h3><p><b>Dergiler</b> düğmesinden en az bir dergi seçin.</p></div>';
+      render();
+      return;
+    }
+
+    var errors = [];
+    var scopeOf = new Map();
+    var pmids = [];
+    var cut = 0, cutOther = 0;
+    var oaP = state.view.type === "watch" ? oaWatchWorks(state.view.id) : null;
+    function mergeOA() {
+      if (!oaP) return Promise.resolve();
+      return oaP.then(function (list) {
+        if (run !== state.runId) return;
+        var dois = {};
+        state.articles.forEach(function (a) { if (a.identifiers.doi) dois[a.identifiers.doi.toLowerCase()] = 1; });
+        var ids = [];
+        list.forEach(function (a) {
+          if (a.identifiers.doi && dois[a.identifiers.doi.toLowerCase()]) return;
+          state.articles.set(a.identifiers.pmid, hydrate(a, "watch"));
+          ids.push(a.identifiers.pmid);
+        });
+        if (ids.length) { markSeen(ids); state.expected += ids.length; }
+      }, function () {
+        if (run !== state.runId) return;
+        el.messages.insertAdjacentHTML("beforeend", '<div class="notice"><h3>OpenAlex\'e ulaşılamadı</h3><p>PubMed dışı yayınlar bu kez eklenemedi; PubMed sonuçları gösteriliyor.</p></div>');
+      });
+    }
+
+    jobs.reduce(function (prev, job) {
+      return prev.then(function () {
+        if (run !== state.runId) return;
+        return esearch(job.term, state.days, job.retmax).then(function (ids) {
+          // filtreli akışlarda sınır aşıldıysa sessizce kesme, tamamını iste
+          var canGrow = job.scope === "basic" || job.scope === "watch" || (job.scope === "other" && state.nmFilter);
+          if (canGrow && ids.total > ids.length && ids.total <= GROW_MAX) {
+            if (run !== state.runId) return ids;
+            return esearch(job.term, state.days, ids.total);
+          }
+          return ids;
+        }).then(function (ids) {
+          if (ids.total > ids.length) { if (job.scope === "nm") cut += ids.total - ids.length; else cutOther += ids.total - ids.length; }
+          ids.forEach(function (id) {
+            if (!scopeOf.has(id)) { scopeOf.set(id, job.scope); pmids.push(id); }
+          });
+        }, function (err) { errors.push({ err: err }); });
+      });
+    }, Promise.resolve()).then(function () {
+      if (run !== state.runId) return;
+      state.stampAt = Date.now();
+      if (errors.length) showErrors(errors, pmids.length > 0);
+      if (cut) el.messages.insertAdjacentHTML("beforeend", '<div class="notice"><h3>Nükleer tıp dergilerinden ' + cut +
+        " yazı sınır nedeniyle alınmadı</h3><p>Dönemi kısaltın; en yeni yazılar gösteriliyor.</p></div>");
+      if (cutOther) el.messages.insertAdjacentHTML("beforeend", '<div class="notice"><h3>Diğer dergilerden ' + cutOther +
+        " yazı sınır nedeniyle alınmadı</h3><p>" + (state.nmFilter ? "Dönemi kısaltın" : "Nükleer tıp filtresini açın veya dönemi kısaltın") + "; en yeni yazılar gösteriliyor.</p></div>");
+      if (!pmids.length) {
+        return mergeOA().then(function () {
+          if (run !== state.runId) return;
+          state.loading = false;
+          el.refresh.disabled = false;
+          if (state.articles.size) {
+            state.cache[key] = { articles: state.articles, stampAt: state.stampAt, expected: state.expected };
+            if (state.view.type === "watch") state.articles.forEach(function (a, id) { addHit(id, state.view.id); });
+          }
+          render();
+        });
+      }
+
+      markSeen(pmids);
+
+      var batches = chunk(pmids, 40);
+      state.expected = pmids.length;
+
+      return batches.reduce(function (prev, batch) {
+        return prev.then(function () {
+          if (run !== state.runId) return;
+          return efetch(batch).then(function (articles) {
+            if (run !== state.runId) return;
+            articles.forEach(function (a) {
+              var pmid = a.identifiers.pmid;
+              var sc = scopeOf.get(pmid);
+              // temel bilim akışı: nükleer tıp terimi belirgin geçenler zaten ana akışta
+              if (sc === "basic" && nmScore(a) >= 2) { state.expected--; return; }
+              state.articles.set(pmid, hydrate(a, sc));
+            });
+            render();
+          }, function (err) {
+            if (run !== state.runId) return;
+            errors.push({ err: err });
+            showErrors(errors, state.articles.size > 0);
+          });
+        });
+      }, Promise.resolve()).then(mergeOA).then(function () {
+        if (run !== state.runId) return;
+        state.loading = false;
+        el.refresh.disabled = false;
+        if (state.articles.size) {
+          state.cache[key] = { articles: state.articles, stampAt: state.stampAt, expected: state.expected };
+        }
+        if (state.view.type === "watch") {
+          state.articles.forEach(function (a, id) { addHit(id, state.view.id); (watchChecked[state.view.id] = watchChecked[state.view.id] || {})[id] = 1; });
+        }
+        render();
+        tagWatches(Array.from(state.articles.keys()));
+      });
+    }).catch(function (err) {
+      if (run !== state.runId) return;
+      state.loading = false;
+      el.refresh.disabled = false;
+      showErrors([{ err: err }], state.articles.size > 0);
+      render();
+    });
+  }
+
+  function showErrors(errors, partial) {
+    var seen = {};
+    el.messages.innerHTML = errors.map(function (e) {
+      var copy = errorCopy(e.err);
+      if (seen[copy.t]) return "";
+      seen[copy.t] = true;
+      return '<div class="notice ' + (partial ? "" : "bad") + '"><h3>' + esc(copy.t) + "</h3><p>" + esc(copy.m) +
+        (partial ? " Listenin geri kalanı görüntüleniyor." : "") + "</p></div>";
+    }).join("");
+  }
+
+  /* ---------- görünüm ---------- */
+  function weakApplies() { return state.view.type === "feed" && state.nmFilter; }
+  function visibleArticles() {
+    var q = state.q.trim().toLowerCase();
+    var active = Object.keys(state.topics).filter(function (k) { return state.topics[k]; });
+    var isSaved = state.view.type === "saved";
+    var list = [];
+    state.articles.forEach(function (a) {
+      if (state.hideRead && store.read[a.identifiers.pmid] && !state.readKeep[a.identifiers.pmid]) return;
+      if (isSaved && state.savedGroup !== "all") {
+        var gs = groupsOf(a.identifiers.pmid);
+        if (state.savedGroup === "none" ? gs.length : gs.indexOf(state.savedGroup) < 0) return;
+      }
+      if (active.length && !active.some(function (t) { return a.__topics.indexOf(t) >= 0; })) return;
+      if (q && a.__hay.indexOf(q) < 0 && noteOf(a.identifiers.pmid).toLowerCase().indexOf(q) < 0) return;
+      list.push(a);
+    });
+    if (state.view.type === "lit") return list;
+    list.sort(function (x, y) {
+      var dx = x.__date ? x.__date.val : 0, dy = y.__date ? y.__date.val : 0;
+      if (dy !== dx) return dy - dx;
+      return (Number(y.identifiers.pmid) || 0) - (Number(x.identifiers.pmid) || 0);
+    });
+    return list;
+  }
+
+  function renderStamp() {
+    if (state.loading && !state.articles.size) { el.stamp.textContent = "PubMed sorgulanıyor…"; return; }
+    if (state.view.type === "saved") {
+      el.stamp.innerHTML = "<b>" + state.articles.size + "</b> kaydedilmiş makale";
+      return;
+    }
+    if (state.view.type === "lit") {
+      var r = state.lit.res;
+      el.stamp.innerHTML = r ? "Literatür tarama · <b>" + nf(r.count) + "</b> " + (state.lit.similar ? "kayıt" : "yayın") : "Literatür tarama · tüm zamanlar";
+      return;
+    }
+    var fc = freshCount();
+    var when = state.stampAt ? fmtClock(state.stampAt) : "—";
+    el.stamp.innerHTML = "<b>" + state.articles.size + "</b> makale · son <b>" + state.days + " gün</b>" +
+      (fc ? ' · <span class="new-count">' + fc + " yeni</span>" : "") +
+      " · güncelleme " + esc(when);
+  }
+
+  function renderSkeleton() {
+    var row = '<div class="item"><div class="gutter"><div class="skeleton g"></div><div class="skeleton g"></div></div>' +
+      '<div><div class="skeleton t"></div><div class="skeleton s"></div></div></div>';
+    el.feed.innerHTML = row + row + row + row;
+    el.status.hidden = true;
+  }
+
+  function articleHTML(a) {
+    var ids = a.identifiers || {};
+    var pmid = ids.pmid;
+    var doi = ids.doi || "";
+    var journal = (a.journal && a.journal.iso_abbreviation) || (a.journal && a.journal.title) || "—";
+    var jq = Q_OF[String(journal).replace(/\./g, "").toLowerCase()];
+    var authors = a.authors || [];
+    var names = authors.slice(0, 3).map(function (x) {
+      return esc(((x.fore_name || x.initials || "") + " " + (x.last_name || "")).trim());
+    }).join(", ");
+    if (authors.length > 3) names += " ve ark.";
+    if (!names) names = "Yazar bilgisi yok";
+
+    var tt = typeTag(a);
+    var tags = a.__topics.map(function (id) {
+      var t = TOPICS.filter(function (x) { return x.id === id; })[0];
+      return t ? '<span class="tag">' + esc(t.label) + "</span>" : "";
+    }).join("");
+    if (tt) tags += '<span class="tag type">' + esc(tt) + "</span>";
+    if (a.__oa) tags += '<span class="tag type" title="PubMed\'de dizinlenmemiş; OpenAlex\'ten">PubMed dışı</span>';
+
+    var abstract = a.abstract || "";
+    var pubmedUrl = "https://pubmed.ncbi.nlm.nih.gov/" + encodeURIComponent(pmid) + "/";
+    var doiUrl = doi ? "https://doi.org/" + doi : "";
+    var isRead = !!store.read[pmid];
+    var isSaved = !!store.saved[pmid];
+    var isLit = state.view.type === "lit";
+    var isNew = !!state.fresh[pmid] && state.view.type !== "saved" && !isLit;
+    var hre = isLit ? hlRegex() : null;
+
+    return '<article class="item' + (isRead ? " is-read" : "") + '" data-pmid="' + esc(pmid) + '">' +
+      '<div class="gutter">' +
+        (isLit ? '<label class="pick"><input type="checkbox" data-pick="1"' + (state.lit.sel[pmid] ? " checked" : "") + "> seç</label>" : "") +
+        '<span class="date">' + esc(fmtDateTR(a.__date)) + "</span>" +
+        '<span lang="en" class="journal' + (a.__scope === "other" || a.__scope === "basic" ? " other" : "") + '">' + esc(journal) +
+          (jq ? ' <span class="qbadge">(Q' + jq + ")</span>" : "") + "</span>" +
+        (isNew ? '<span class="badge-new">yeni</span>' : "") +
+        '<span class="wtags">' + watchTagsHTML(pmid) + "</span>" +
+      "</div>" +
+      "<div>" +
+        '<h2 class="title"><a href="' + esc(doiUrl || pubmedUrl) + '" target="_blank" rel="noopener noreferrer">' + (a.title ? hl(a.title, hre) : "(başlıksız)") + "</a></h2>" +
+        '<p class="authors">' + names + "</p>" +
+        (tags ? '<div class="tags">' + tags + "</div>" : "") +
+        (abstract ? '<details class="abs"><summary>Özet</summary><p class="abstract">' + hl(abstract, hre) + "</p></details>" : "") +
+        '<div class="links">' +
+          (a.__oa
+            ? '<a href="https://openalex.org/' + esc(pmid) + '" target="_blank" rel="noopener noreferrer" title="PubMed\'de yok; OpenAlex kaydı">OpenAlex</a>'
+            : '<a href="' + esc(pubmedUrl) + '" target="_blank" rel="noopener noreferrer">PubMed ' + esc(pmid) + "</a>") +
+          (doiUrl ? '<a href="' + esc(doiUrl) + '" target="_blank" rel="noopener noreferrer">DOI ' + esc(doi) + "</a>" : "") +
+          '<span class="ft-slot">' + fullTextHTML(a) + "</span>" +
+          '<button class="act' + (isSaved ? " on" : "") + '" type="button" data-act="save">' + (isSaved ? "★ kaydedildi" : "☆ kaydet") + "</button>" +
+          '<button class="act' + (isRead ? " on" : "") + '" type="button" data-act="read">' + (isRead ? "✓ okundu" : "okundu işaretle") + "</button>" +
+          (a.__oa ? "" : '<button class="act" type="button" data-act="similar" title="PubMed\'in benzer makaleler listesi">≈ benzerleri</button>' +
+          '<button class="act" type="button" data-act="citedin" title="Bu makaleye atıf yapan PMC makaleleri">atıf yapanlar</button>') +
+          (isSaved ? '<button class="act" type="button" data-act="note">' + (noteOf(pmid) ? "✎ notu düzenle" : "✎ not ekle") + "</button>" : "") +
+        "</div>" +
+        (isSaved ? '<div class="note-slot">' + noteBlockHTML(pmid) + "</div>" : "") +
+        (isSaved ? '<div class="group-tags">' + groupTagsHTML(pmid) + "</div>" + groupPickHTML(pmid) : "") +
+      "</div>" +
+    "</article>";
+  }
+
+  function groupPickHTML(pmid) {
+    var mine = groupsOf(pmid);
+    var body = store.groups.length
+      ? store.groups.map(function (g) {
+          return '<label><input type="checkbox" data-gid="' + esc(g.id) + '"' +
+            (mine.indexOf(g.id) >= 0 ? " checked" : "") + "><span>" + esc(g.name) + "</span></label>";
+        }).join("")
+      : '<span class="none">Henüz grup yok — yukarıdaki <b>+ Grup</b> ile ekleyin.</span>';
+    return '<details class="groups-pick"><summary>gruplar</summary><div class="gp-body">' + body + "</div></details>";
+  }
+
+  function renderChrome() {
+    var isSaved = state.view.type === "saved";
+    var isWatch = state.view.type === "watch";
+    renderWatchRow();
+    renderGroupRow();
+    el.journalN.textContent = state.journals.length;
+    var isLit = state.view.type === "lit";
+    el.journalBtn.hidden = isSaved || isWatch || isLit;
+    el.windowSeg.hidden = isSaved || isLit;
+    el.periodLabel.hidden = isSaved || isLit;
+    el.lit.hidden = !isLit;
+    if (isLit) openJournalPanel(false);
+    el.groupRow.hidden = !isSaved;
+    if (!isSaved) el.groupForm.hidden = true;
+  }
+
+  function render() {
+    scheduleOA();
+    renderStamp();
+    renderChrome();
+    renderTopics();
+    var isSaved = state.view.type === "saved";
+
+    var list = visibleArticles();
+    var weak = [];
+    if (weakApplies()) {
+      weak = list.filter(function (a) { return a.__weak; });
+      list = list.filter(function (a) { return !a.__weak; });
+    }
+    if (state.view.type === "lit") { renderLitFeed(list); return; }
+
+    if (!list.length && !weak.length) {
+      if (state.loading) { renderSkeleton(); return; }
+      el.status.hidden = true;
+      el.feed.innerHTML = isSaved
+        ? '<div class="notice"><h3>' + (Object.keys(store.saved).length ? "Bu grupta makale yok" : "Henüz kaydedilmiş makale yok") +
+          "</h3><p>" + (Object.keys(store.saved).length
+            ? "Başka bir grup seçin veya <b>Tümü</b>'ne dönün."
+            : "Akıştaki bir makalede <b>☆ kaydet</b> düğmesine basın; burada birikir.") + "</p></div>"
+        : '<div class="notice"><h3>Bu filtrelerle sonuç yok</h3><p>Dönemi uzatın, dergi listesini genişletin, konu filtrelerini temizleyin veya arama kutusunu boşaltın.</p></div>';
+      return;
+    }
+
+    var html = list.length ? list.map(articleHTML).join("")
+      : '<div class="notice"><h3>Ana akışta bu filtrelerle yazı yok</h3><p>Aşağıdaki olası yan eşleşmelere göz atabilirsiniz.</p></div>';
+    if (weak.length) {
+      html += '<details class="weak-sec"' + (state.weakOpen ? " open" : "") + ">" +
+        '<summary>Olası yan eşleşmeler <span class="n">' + weak.length + "</span></summary>" +
+        '<p class="weak-hint">Nükleer tıp dışı dergilerden; nükleer tıp terimi başlıkta yok, özette tek yerde geçiyor ' +
+        '(ör. "PSMA PET ile evrelenen hastalar"). Çoğu konu dışıdır ama gözden kaçmasın diye burada duruyor.</p>' +
+        weak.map(articleHTML).join("") + "</details>";
+    }
+    el.feed.innerHTML = html;
+    el.status.hidden = false;
+    el.status.innerHTML = esc(state.loading
+      ? "Kalan kayıtlar yükleniyor… (" + state.articles.size + "/" + state.expected + ")"
+      : list.length + " makale" + (weak.length ? " · " + weak.length + " olası yan eşleşme en altta" : " gösteriliyor")) +
+      '<span id="watch-status"></span>';
+    renderWatchStatus();
+  }
+
+  function renderLitFeed(list) {
+    var L = state.lit, r = L.res;
+    if (!r) {
+      el.status.hidden = true;
+      el.feed.innerHTML = '<div class="notice lit-intro"><h3>Nasıl tararım?</h3><p>' +
+        "<b>1.</b> Her kavrama eşanlamlılarını ekleyin (kendi içinde VEYA), kavramlar birbirine VE ile bağlanır. " +
+        "<b>2.</b> Yıl, yayın türü ve kapsamı seçin; sağdaki sayı canlı güncellenir. " +
+        "<b>3.</b> <b>Tara</b>'ya basın; sonuçları seçip RIS/CSV olarak Zotero, EndNote veya Mendeley'e aktarabilir, taramayı kaydedip sonra yalnız yenilerine bakabilirsiniz. " +
+        "Hızlı başlamak için <b>Hazır stratejiler</b>'den birini deneyin.</p></div>";
+      return;
+    }
+    if (!list.length) {
+      if (state.loading) { renderSkeleton(); return; }
+      el.status.hidden = true;
+      el.feed.innerHTML = '<div class="notice"><h3>' + (L.articles.size ? "Süzgeçlerle eşleşen yükleme yok" : "Sonuç yok") + "</h3><p>" +
+        (L.articles.size ? "Konu süzgecini veya arama kutusunu temizleyin."
+          : "Bir kavramı çıkarmayı, MeSH yerine Başlık/özet alanını seçmeyi ya da yıl/tür süzgeçlerini gevşetmeyi deneyin. Yukarıdaki sorgu uyarılarına da bakın.") + "</p></div>";
+      return;
+    }
+    var total = L.similar ? L.similar.ids.length : r.count;
+    var html = list.map(articleHTML).join("");
+    if (r.next < total) {
+      html += '<button type="button" class="lit-more" data-lit-more="1"' + (state.loading ? " disabled" : "") + ">" +
+        (state.loading ? "Yükleniyor…" : "Sonraki " + Math.min(LIT_PAGE, total - r.next) + " sonuç · " + nf(total - r.next) + " kaldı") + "</button>";
+    }
+    el.feed.innerHTML = html;
+    el.status.hidden = false;
+    el.status.innerHTML = esc(state.loading ? "Yükleniyor… " + nf(L.articles.size) + "/" + nf(Math.min(r.next, total))
+      : nf(list.length) + " gösteriliyor · toplam " + nf(total)) + '<span id="watch-status"></span>';
+    renderWatchStatus();
+  }
+
+  function renderTopics() {
+    var counts = {};
+    state.articles.forEach(function (a) {
+      a.__topics.forEach(function (t) { counts[t] = (counts[t] || 0) + 1; });
+    });
+    var html = TOPICS.map(function (t) {
+      var n = counts[t.id] || 0;
+      var on = !!state.topics[t.id];
+      if (!n && !on) return "";
+      return '<button class="chip" type="button" data-topic="' + t.id + '" aria-pressed="' + on + '">' +
+        esc(t.label) + '<span class="n">' + n + "</span></button>";
+    }).join("");
+    var anyOn = Object.keys(state.topics).some(function (k) { return state.topics[k]; });
+    if (anyOn) html += '<button class="chip" type="button" data-topic="__clear">Temizle</button>';
+    el.topics.innerHTML = html || '<span class="row-label">Konu etiketleri makaleler yüklenince görünür</span>';
+  }
+
+  function renderWatchRow() {
+    var savedN = Object.keys(store.saved).length;
+    var html = '<span class="row-label">Takip</span>';
+    html += '<button class="chip" type="button" data-view="feed" aria-pressed="' + (state.view.type === "feed") + '">Dergi akışı</button>';
+    html += '<button class="chip" type="button" data-view="basic" aria-pressed="' + (state.view.type === "basic") + '" title="Nükleer tıbbı dolaylı etkileyen temel bilim: yeni hedefler, vektörler, radyokimya, radyobiyoloji">Temel bilim</button>';
+    html += '<button class="chip lit-chip" type="button" data-view="lit" aria-pressed="' + (state.view.type === "lit") + '" title="Tüm zamanlarda, istediğiniz konuda sistematik tarama">⌕ Literatür tarama</button>';
+    store.watch.forEach(function (w) {
+      var on = state.view.type === "watch" && state.view.id === w.id;
+      html += '<button class="chip" type="button" data-view="watch" data-id="' + esc(w.id) + '" aria-pressed="' + on + '" title="' + esc(w.query) + '">' +
+        esc(w.name) + (on ? '<span class="x" data-del="' + esc(w.id) + '" role="button" aria-label="Sorguyu sil" title="Sorguyu sil">×</span>' : "") +
+        "</button>";
+    });
+    html += '<button class="chip ghost" type="button" data-watch-add="1">+ Sorgu ekle</button>';
+    html += '<span class="sep"></span>';
+    html += '<button class="chip" type="button" data-view="saved" aria-pressed="' + (state.view.type === "saved") + '">★ Kaydedilenler<span class="n">' + savedN + "</span></button>";
+    html += '<button class="chip" type="button" data-hideread="1" aria-pressed="' + state.hideRead + '" title="Özetini açtığınız yazılar Yenile\'ye kadar soluk olarak listede kalır">Okunmuşları gizle</button>';
+    el.watchRow.innerHTML = html;
+  }
+
+  function renderGroupRow() {
+    if (state.view.type !== "saved") { el.groupRow.innerHTML = ""; return; }
+    var all = Object.keys(store.saved);
+    var counts = {}, ungrouped = 0;
+    all.forEach(function (pmid) {
+      var gs = groupsOf(pmid);
+      if (!gs.length) ungrouped++;
+      gs.forEach(function (g) { counts[g] = (counts[g] || 0) + 1; });
+    });
+    var html = '<span class="row-label">Grup</span>';
+    html += '<button class="chip" type="button" data-sgroup="all" aria-pressed="' + (state.savedGroup === "all") + '">Tümü<span class="n">' + all.length + "</span></button>";
+    store.groups.forEach(function (g) {
+      var on = state.savedGroup === g.id;
+      html += '<button class="chip" type="button" data-sgroup="' + esc(g.id) + '" aria-pressed="' + on + '">' +
+        esc(g.name) + '<span class="n">' + (counts[g.id] || 0) + "</span>" +
+        (on ? '<span class="x" data-gdel="' + esc(g.id) + '" role="button" aria-label="Grubu sil" title="Grubu sil">×</span>' : "") +
+        "</button>";
+    });
+    if (ungrouped) {
+      html += '<button class="chip" type="button" data-sgroup="none" aria-pressed="' + (state.savedGroup === "none") + '">Grupsuz<span class="n">' + ungrouped + "</span></button>";
+    }
+    html += '<button class="chip ghost" type="button" data-group-add="1">+ Grup</button>';
+    el.groupRow.innerHTML = html;
+  }
+
+  /* ---------- dergi paneli ---------- */
+  function pending() {
+    if (!state.pendingJournals) {
+      state.pendingJournals = {};
+      state.journals.forEach(function (ta) { state.pendingJournals[ta] = 1; });
+    }
+    return state.pendingJournals;
+  }
+  function pendingList() {
+    var p = pending();
+    return Object.keys(p).filter(function (ta) { return p[ta] && GROUP_OF[ta]; });
+  }
+  function renderJournalPanel() {
+    var p = pending();
+    el.jpGroups.innerHTML = CATALOG.map(function (g) {
+      var allOn = g.journals.every(function (j) { return p[j.ta]; });
+      return '<div class="jp-group" data-group="' + g.id + '">' +
+        "<h4>" + esc(g.label) + (g.nm ? ' <span class="manual">· manuel</span>' : "") +
+        ' <button type="button" data-group-toggle="' + g.id + '">' + (allOn ? "kaldır" : "tümü") + "</button></h4>" +
+        g.journals.map(function (j) {
+          return '<label><input type="checkbox" data-ta="' + esc(j.ta) + '"' + (p[j.ta] ? " checked" : "") + ">" +
+            "<span>" + esc(j.ta) + ' <span class="q">(' + (j.q ? "Q" + j.q : "—") + ")</span>" +
+            (j.f ? ' <span class="f" title="Konu yelpazesi geniş; nükleer tıp filtresinden geçer">filtreli</span>' : "") +
+            "</span></label>";
+        }).join("") +
+        "</div>";
+    }).join("");
+    el.jpCount.textContent = pendingList().length + " dergi seçili";
+    el.jpNmfilter.checked = state.nmFilter;
+  }
+  function openJournalPanel(open) {
+    el.journalPanel.hidden = !open;
+    el.journalBtn.setAttribute("aria-expanded", String(open));
+    el.journalBtn.setAttribute("aria-pressed", String(open));
+    if (open) { state.pendingJournals = null; renderJournalPanel(); }
+  }
+
+  el.journalBtn.addEventListener("click", function () { openJournalPanel(el.journalPanel.hidden); });
+
+  el.journalPanel.addEventListener("change", function (ev) {
+    var cb = ev.target.closest("input[data-ta]");
+    if (cb) {
+      var p = pending();
+      if (cb.checked) p[cb.dataset.ta] = 1; else delete p[cb.dataset.ta];
+      el.jpCount.textContent = pendingList().length + " dergi seçili";
+      return;
+    }
+    if (ev.target === el.jpNmfilter) state.nmFilter = el.jpNmfilter.checked;
+  });
+
+  el.journalPanel.addEventListener("click", function (ev) {
+    var gt = ev.target.closest("[data-group-toggle]");
+    if (gt) {
+      var g = CATALOG.filter(function (x) { return x.id === gt.dataset.groupToggle; })[0];
+      var p = pending();
+      var allOn = g.journals.every(function (j) { return p[j.ta]; });
+      g.journals.forEach(function (j) { if (allOn) delete p[j.ta]; else p[j.ta] = 1; });
+      renderJournalPanel();
+      return;
+    }
+    var pr = ev.target.closest("[data-preset]");
+    if (pr) {
+      var set = {};
+      if (pr.dataset.preset === "q1") {
+        // nükleer tıp grubu olduğu gibi kalır; diğer gruplarda yalnız Q1'ler seçilir
+        var cur = pending();
+        CATALOG.forEach(function (g) {
+          g.journals.forEach(function (j) {
+            if (g.nm ? cur[j.ta] : j.q === 1) set[j.ta] = 1;
+          });
+        });
+      }
+      if (pr.dataset.preset === "q1all") {
+        CATALOG.forEach(function (g) { g.journals.forEach(function (j) { if (j.q === 1) set[j.ta] = 1; }); });
+      }
+      if (pr.dataset.preset === "nm") CATALOG[0].journals.forEach(function (j) { set[j.ta] = 1; });
+      if (pr.dataset.preset === "default") DEFAULT_JOURNALS.forEach(function (ta) { set[ta] = 1; });
+      state.pendingJournals = set;
+      renderJournalPanel();
+      return;
+    }
+    if (ev.target === el.jpApply) {
+      var list = pendingList();
+      if (!list.length) { el.jpCount.textContent = "en az bir dergi seçin"; return; }
+      state.journals = list;
+      saveJournals(); savePrefs();
+      openJournalPanel(false);
+      invalidateCache();
+      load(true);
+    }
+  });
+
+  /* ---------- genel esearch ---------- */
+  function esearchRaw(p) {
+    var qs = "db=pubmed&retmode=json";
+    Object.keys(p).forEach(function (k) {
+      if (p[k] !== "" && p[k] != null) qs += "&" + k + "=" + encodeURIComponent(p[k]);
+    });
+    var url = EUTILS + "esearch.fcgi?" + qs + TOOL_ID;
+    return withRetry(function () { return request(url, false); }).then(function (data) {
+      var r = (data && data.esearchresult) || {};
+      if (r.ERROR) { var e = new Error(String(r.ERROR)); e.code = "bad_query"; throw e; }
+      return r;
+    });
+  }
+  function elinkIds(pmid, linkname) {
+    var url = EUTILS + "elink.fcgi?dbfrom=pubmed&db=pubmed&retmode=json&linkname=" + linkname +
+      "&id=" + encodeURIComponent(pmid) + TOOL_ID;
+    return withRetry(function () { return request(url, false); }).then(function (data) {
+      var ls = data && data.linksets && data.linksets[0];
+      var db = ls && ls.linksetdbs && ls.linksetdbs.filter(function (x) { return x.linkname === linkname; })[0];
+      return db && Array.isArray(db.links) ? db.links.map(String).filter(function (x) { return x !== String(pmid); }) : [];
+    });
+  }
+  function nf(n) { return Number(n || 0).toLocaleString("tr-TR"); }
+
+  /* ---------- takip sorgusu etiketleri ---------- */
+  // Her takip sorgusu, ekrandaki PMID'lerle PubMed'de kesiştirilir: (sorgu) AND (id[uid] OR …).
+  // Böylece MeSH dahil PubMed'in kendi eşleştirmesi kullanılır; sonuç makalenin üstüne etiket olur.
+  var watchChecked = {};
+  state.watchHits = {};
+  function addHit(pmid, wid) { (state.watchHits[pmid] = state.watchHits[pmid] || {})[wid] = 1; }
+  function watchTagsHTML(pmid) {
+    var h = state.watchHits[pmid];
+    if (!h) return "";
+    return store.watch.filter(function (w) { return h[w.id]; }).map(function (w) {
+      return '<button type="button" class="wtag" data-goto-watch="' + esc(w.id) + '" title="Takip sorgusu: ' + esc(w.query) + '">◉ ' + esc(w.name) + "</button>";
+    }).join("");
+  }
+  function refreshWatchTags() {
+    var nodes = el.feed.querySelectorAll("[data-pmid]");
+    for (var i = 0; i < nodes.length; i++) {
+      var slot = nodes[i].querySelector(".wtags");
+      if (slot) slot.innerHTML = watchTagsHTML(nodes[i].dataset.pmid);
+    }
+    renderWatchStatus();
+  }
+  function watchHitCount() {
+    var n = 0;
+    state.articles.forEach(function (a) {
+      var h = state.watchHits[a.identifiers.pmid];
+      if (h && store.watch.some(function (w) { return h[w.id]; })) n++;
+    });
+    return n;
+  }
+  function renderWatchStatus() {
+    var node = document.getElementById("watch-status");
+    if (!node) return;
+    var n = watchHitCount();
+    node.textContent = n ? " · " + n + " yazı takip sorgularınıza uyuyor" : "";
+  }
+  function tagWatches(pmids) {
+    pmids = (pmids || []).filter(function (id) { return /^\d+$/.test(id); });
+    if (!store.watch.length || !pmids.length) return Promise.resolve();
+    var jobs = [];
+    store.watch.forEach(function (w) {
+      var done = watchChecked[w.id] = watchChecked[w.id] || {};
+      var todo = pmids.filter(function (id) { return !done[id]; });
+      chunk(todo, 250).forEach(function (c) { jobs.push({ w: w, ids: c }); });
+    });
+    return jobs.reduce(function (prev, j) {
+      return prev.then(function () {
+        var term = "(" + j.w.query + ") AND (" + j.ids.map(function (id) { return id + "[uid]"; }).join(" OR ") + ")";
+        return esearchRaw({ term: term, retmax: j.ids.length }).then(function (r) {
+          j.ids.forEach(function (id) { watchChecked[j.w.id][id] = 1; });
+          (r.idlist || []).forEach(function (id) { addHit(String(id), j.w.id); });
+          refreshWatchTags();
+        }, function () { /* etiketleme isteğe bağlı; hata akışı bozmasın */ });
+      });
+    }, Promise.resolve());
+  }
+
+  /* ---------- literatür tarama ---------- */
+  var LIT_PAGE = 50;
+  var LIT_FIELDS = [
+    { id: "tiab", label: "Başlık/özet", tag: "[tiab]" },
+    { id: "ti", label: "Yalnız başlık", tag: "[ti]" },
+    { id: "mh", label: "MeSH", tag: "[mh]" },
+    { id: "all", label: "Tüm alanlar", tag: "" }
+  ];
+  var LIT_TYPES = [
+    { id: "meta", label: "Meta-analiz", q: "Meta-Analysis[pt]" },
+    { id: "sr", label: "Sistematik derleme", q: "Systematic Review[pt]" },
+    { id: "rct", label: "RKÇ", q: "Randomized Controlled Trial[pt]" },
+    { id: "ct", label: "Klinik çalışma", q: "Clinical Trial[pt]" },
+    { id: "rev", label: "Derleme", q: "Review[pt]" },
+    { id: "gl", label: "Kılavuz", q: "(Guideline[pt] OR Practice Guideline[pt])" },
+    { id: "case", label: "Olgu", q: "Case Reports[pt]" }
+  ];
+  var LIT_SCOPES = [
+    { id: "all", label: "Tüm PubMed" },
+    { id: "nm", label: "Nükleer tıp dergileri" },
+    { id: "mine", label: "Seçili dergilerim" },
+    { id: "q1", label: "Katalogdaki Q1 dergiler" }
+  ];
+  var LIT_SORTS = [
+    { id: "", label: "En yeni" },
+    { id: "relevance", label: "En alakalı" },
+    { id: "pub_date", label: "Yayın tarihi" }
+  ];
+  // Eşanlamlı önerileri: kavrama bir terim yazınca yazım çeşitleri tek tıkla eklenir
+  var SYNONYMS = [
+    [["psma", "prostate-specific membrane antigen"], ["prostate-specific membrane antigen", "PSMA-617", "PSMA-11", "PSMA I&T", "DCFPyL", "piflufolastat", "rhPSMA"]],
+    [["fdg", "fluorodeoxyglucose", "18f-fdg"], ["fluorodeoxyglucose", "18F-FDG", "FDG-PET", "FDG PET/CT"]],
+    [["pet", "positron emission tomography"], ["positron emission tomography", "PET/CT", "PET-CT", "PET/MRI"]],
+    [["spect", "single photon emission"], ["single photon emission", "SPECT/CT"]],
+    [["lutetium", "177lu", "lu-177", "lutetium-177"], ["177Lu", "Lu-177", "lutetium-177", "radioligand therapy", "RLT"]],
+    [["radioligand therapy", "rlt", "radioligand"], ["radioligand therapy", "radionuclide therapy", "RLT", "PRRT", "theranostic*"]],
+    [["theranostic", "theranostic*", "theranostics"], ["theranostic*", "radiotheranostic*", "radioligand therapy", "radionuclide therapy"]],
+    [["225ac", "ac-225", "actinium", "actinium-225"], ["225Ac", "actinium-225", "targeted alpha therapy", "alpha emitter*"]],
+    [["tare", "radioembolization", "sirt", "radioembolisation"], ["radioembolization", "radioembolisation", "TARE", "SIRT", "selective internal radiation therapy", "90Y", "yttrium-90"]],
+    [["maa", "macroaggregated albumin"], ["macroaggregated albumin", "99mTc-MAA", "lung shunt fraction"]],
+    [["hcc", "hepatocellular carcinoma"], ["hepatocellular carcinoma", "HCC", "liver cancer"]],
+    [["czt", "cadmium zinc telluride"], ["cadmium zinc telluride", "CZT", "solid-state camera", "D-SPECT"]],
+    [["mpi", "myocardial perfusion", "myocardial perfusion imaging"], ["myocardial perfusion imaging", "MPI", "SPECT MPI", "myocardial blood flow", "coronary flow reserve"]],
+    [["radiomics", "radiomic", "radiomic*"], ["radiomic*", "texture analysis", "machine learning", "deep learning"]],
+    [["deep learning", "machine learning", "artificial intelligence"], ["deep learning", "machine learning", "artificial intelligence", "convolutional neural network"]],
+    [["neuroendocrine", "net", "neuroendocrine tumor"], ["neuroendocrine tumor*", "neuroendocrine neoplasm*", "GEP-NET", "somatostatin receptor", "DOTATATE", "DOTATOC"]],
+    [["dotatate", "somatostatin receptor", "sstr"], ["DOTATATE", "DOTATOC", "DOTANOC", "somatostatin receptor", "SSTR"]],
+    [["fapi", "fibroblast activation protein"], ["fibroblast activation protein", "FAPI", "FAPI-04", "FAPI-46", "FAP inhibitor*"]],
+    [["thyroid cancer", "dtc", "differentiated thyroid cancer"], ["differentiated thyroid cancer", "DTC", "papillary thyroid", "radioiodine", "radioactive iodine", "I-131"]],
+    [["radioiodine", "rai", "i-131", "131i"], ["radioiodine", "radioactive iodine", "RAI", "I-131", "131I"]],
+    [["paraneoplastic", "paraneoplastic syndrome"], ["paraneoplastic syndrome*", "paraneoplastic neurological", "onconeural antibod*"]],
+    [["dosimetry", "dosimetr*"], ["dosimetr*", "absorbed dose", "voxel dosimetry", "MIRD"]],
+    [["response", "treatment response"], ["response", "progression-free survival", "overall survival", "PSA response", "prognos*"]],
+    [["prognosis", "prognostic", "prognos*"], ["prognos*", "survival", "predict*", "outcome*"]],
+    [["prostate cancer", "mcrpc", "castration-resistant"], ["prostate cancer", "mCRPC", "castration-resistant", "metastatic castration-resistant prostate cancer"]],
+    [["amyloid", "amyloid pet"], ["amyloid PET", "florbetapir", "florbetaben", "flutemetamol", "PiB"]],
+    [["tau", "tau pet"], ["tau PET", "flortaucipir", "MK-6240", "PI-2620"]]
+  ];
+  // Ry'nin çalışma alanlarına göre hazır stratejiler
+  var LIT_TEMPLATES = [
+    { name: "Lu-PSMA yanıtında FDG + PSMA PET", concepts: [
+      { terms: ["PSMA", "prostate-specific membrane antigen"], field: "tiab" },
+      { terms: ["lutetium", "177Lu", "radioligand therapy"], field: "tiab" },
+      { terms: ["FDG", "fluorodeoxyglucose"], field: "tiab" },
+      { terms: ["response", "prognos*", "survival"], field: "tiab" }] },
+    { name: "HCC'de FDG ve TARE/MAA", concepts: [
+      { terms: ["hepatocellular carcinoma", "HCC"], field: "tiab" },
+      { terms: ["radioembolization", "TARE", "SIRT", "yttrium-90"], field: "tiab" },
+      { terms: ["FDG", "fluorodeoxyglucose", "macroaggregated albumin", "MAA"], field: "tiab" }] },
+    { name: "CZT kamera ile MPS doğruluğu", concepts: [
+      { terms: ["cadmium zinc telluride", "CZT"], field: "tiab" },
+      { terms: ["myocardial perfusion"], field: "tiab" },
+      { terms: ["diagnostic accuracy", "coronary angiography", "fractional flow reserve"], field: "tiab" }] },
+    { name: "Paraneoplastik sendromda FDG PET", concepts: [
+      { terms: ["paraneoplastic syndrome*", "paraneoplastic neurological"], field: "tiab" },
+      { terms: ["PET", "FDG"], field: "tiab" }] },
+    { name: "PET radyomiği ile tedavi direnci", concepts: [
+      { terms: ["radiomic*", "texture analysis"], field: "tiab" },
+      { terms: ["PET"], field: "tiab" },
+      { terms: ["resistance", "response", "progression"], field: "tiab" }] },
+    { name: "Yeni teranostik hedefler (sistematik)", filters: { types: { sr: 1, rev: 1 } }, concepts: [
+      { terms: ["theranostic*", "radioligand therapy", "targeted alpha therapy"], field: "tiab" },
+      { terms: ["fibroblast activation protein", "CXCR4", "nectin-4", "DLL3", "glypican-3", "GRPR", "claudin 18.2"], field: "tiab" }] }
+  ];
+
+  function blankConcept(not) { return { terms: [], field: "tiab", not: !!not }; }
+  function defaultFilters() { return { from: "", to: "", types: {}, lang: false, human: false, abstract: false, freeft: false, scope: "all" }; }
+  state.lit = {
+    mode: "build",
+    concepts: [blankConcept(), blankConcept()],
+    free: "",
+    filters: defaultFilters(),
+    sort: "",
+    refine: [],
+    res: null,
+    similar: null,
+    articles: new Map(),
+    sel: {},
+    counts: {},
+    flash: "",
+    scanName: "",
+    exporting: ""
+  };
+  store.scans = [];
+
+  function loadLit() {
+    var s = readLS("ntg.lit", null);
+    var L = state.lit;
+    if (s && typeof s === "object") {
+      if (s.mode === "free" || s.mode === "build") L.mode = s.mode;
+      if (Array.isArray(s.concepts) && s.concepts.length) L.concepts = s.concepts.map(normConcept);
+      if (typeof s.free === "string") L.free = s.free;
+      if (s.filters) L.filters = Object.assign(defaultFilters(), s.filters);
+      if (typeof s.sort === "string") L.sort = s.sort;
+    }
+    store.scans = (readLS("ntg.scans", []) || []).filter(function (x) { return x && x.id; });
+  }
+  function normConcept(c) {
+    return { terms: Array.isArray(c && c.terms) ? c.terms.map(String) : [], field: (c && c.field) || "tiab", not: !!(c && c.not) };
+  }
+  function saveLit() {
+    var L = state.lit;
+    writeLS("ntg.lit", { mode: L.mode, concepts: L.concepts, free: L.free, filters: L.filters, sort: L.sort });
+  }
+  function saveScans() { writeLS("ntg.scans", store.scans); }
+
+  /* sorgu inşası — snapshot alır, saf fonksiyon */
+  function fieldTag(id) { var f = LIT_FIELDS.filter(function (x) { return x.id === id; })[0]; return f ? f.tag : "[tiab]"; }
+  function termQ(t, field) {
+    t = String(t || "").trim();
+    if (!t) return "";
+    if (/\[[a-z ]+\]$/i.test(t)) return t;           // kullanıcı alan etiketi yazdıysa dokunma
+    var quoted = /^".*"$/.test(t);
+    var core = t;
+    if (!quoted && /[\s\-\/&]/.test(t)) core = '"' + t.replace(/"/g, "") + '"';
+    if (field === "mh") core = '"' + t.replace(/"/g, "").replace(/\*$/, "") + '"';
+    return core + fieldTag(field);
+  }
+  function conceptQ(c) {
+    var parts = c.terms.map(function (t) { return termQ(t, c.field); }).filter(Boolean);
+    if (!parts.length) return "";
+    return parts.length === 1 ? parts[0] : "(" + parts.join(" OR ") + ")";
+  }
+  function coreQuery(S) {
+    if (S.mode === "free") return String(S.free || "").trim();
+    var pos = [], neg = [];
+    S.concepts.forEach(function (c) { var q = conceptQ(c); if (q) (c.not ? neg : pos).push(q); });
+    if (!pos.length) return "";
+    var s = pos.join(" AND ");
+    if (neg.length) s = "(" + s + ") NOT " + (neg.length === 1 ? neg[0] : "(" + neg.join(" OR ") + ")");
+    return s;
+  }
+  function scopeJournals(scope) {
+    var out = [];
+    if (scope === "nm") CATALOG[0].journals.forEach(function (j) { out.push(j.ta); });
+    else if (scope === "mine") out = state.journals.slice();
+    else if (scope === "q1") CATALOG.forEach(function (g) { g.journals.forEach(function (j) { if (j.q === 1) out.push(j.ta); }); });
+    return out;
+  }
+  function buildQuery(S, opts) {
+    opts = opts || {};
+    var core = coreQuery(S);
+    if (!core) return "";
+    var f = S.filters || defaultFilters(), parts = [];
+    if (!opts.noYears && (f.from || f.to)) parts.push("(" + (f.from || 1800) + ":" + (f.to || 3000) + "[dp])");
+    var types = LIT_TYPES.filter(function (t) { return f.types && f.types[t.id]; }).map(function (t) { return t.q; });
+    if (types.length) parts.push(types.length === 1 ? types[0] : "(" + types.join(" OR ") + ")");
+    if (f.lang) parts.push("english[la]");
+    if (f.abstract) parts.push("hasabstract");
+    if (f.freeft) parts.push("free full text[sb]");
+    var sj = scopeJournals(f.scope);
+    if (sj.length) parts.push("(" + taList(sj) + ")");
+    if (!opts.noRefine) (S.refine || []).forEach(function (r) { parts.push(r.term); });
+    var q = (parts.length ? "(" + core + ")" : core) + (parts.length ? " AND " + parts.join(" AND ") : "");
+    if (f.human) q = "(" + q + ") NOT (animals[mh] NOT humans[mh])";
+    return q;
+  }
+  function litQuery(opts) { return buildQuery(state.lit, opts); }
+
+  /* vurgulama */
+  function hlTerms() {
+    var L = state.lit, raw = [];
+    if (L.similar) return [];
+    if (L.mode === "free") {
+      raw = String(L.free).replace(/\[[^\]]*\]/g, " ").split(/\bAND\b|\bOR\b|\bNOT\b|[()]/);
+    } else {
+      L.concepts.forEach(function (c) { if (!c.not) raw = raw.concat(c.terms); });
+    }
+    return raw.map(function (t) { return t.replace(/\[[^\]]*\]/g, "").replace(/"/g, "").trim(); })
+      .filter(function (t) { return t.replace(/\*/g, "").length >= 3 || /^[A-Z0-9]{2,}$/.test(t); });
+  }
+  var hlCache = { key: "", re: null };
+  function hlRegex() {
+    var terms = hlTerms();
+    var key = terms.join("|");
+    if (key === hlCache.key) return hlCache.re;
+    hlCache.key = key;
+    if (!terms.length) { hlCache.re = null; return null; }
+    terms.sort(function (a, b) { return b.length - a.length; });
+    var src = terms.map(function (t) {
+      var body = t.split("*").map(function (p) {
+        return p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/[-\s]+/g, "[\\s\\-]+");
+      }).join("[\\w-]*");
+      return (/^\w/.test(t) ? "\\b" : "") + body;
+    }).join("|");
+    try { hlCache.re = new RegExp("(?:" + src + ")", "gi"); } catch (e) { hlCache.re = null; }
+    return hlCache.re;
+  }
+  function hl(raw, re) {
+    raw = String(raw || "");
+    if (!re) return esc(raw);
+    var out = "", last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(raw))) {
+      if (!m[0]) { re.lastIndex++; continue; }
+      out += esc(raw.slice(last, m.index)) + "<mark>" + esc(m[0]) + "</mark>";
+      last = m.index + m[0].length;
+    }
+    return out + esc(raw.slice(last));
+  }
+
+  /* arama akışı */
+  var litRun = 0;
+  function collectWarnings(r) {
+    var out = [];
+    var wl = r.warninglist || {}, er = r.errorlist || {};
+    (er.phrasesnotfound || []).forEach(function (p) { if (p) out.push("Bulunamadı: " + p); });
+    (er.fieldsnotfound || []).forEach(function (p) { if (p) out.push("Tanınmayan alan: " + p); });
+    (wl.quotedphrasesnotfound || []).forEach(function (p) { if (p) out.push("Tırnaklı ifade hiç geçmiyor: " + p); });
+    (wl.phrasesignored || []).forEach(function (p) { if (p) out.push("Yok sayıldı: " + p); });
+    return out;
+  }
+  function fetchInto(ids, my) {
+    var L = state.lit;
+    return chunk(ids, 40).reduce(function (prev, batch) {
+      return prev.then(function () {
+        if (my !== litRun) return;
+        return efetch(batch).then(function (arts) {
+          if (my !== litRun) return;
+          var byId = {};
+          arts.forEach(function (a) { byId[a.identifiers.pmid] = a; });
+          batch.forEach(function (id) { if (byId[id]) L.articles.set(id, hydrate(byId[id], "lit")); });
+          render();
+        });
+      });
+    }, Promise.resolve());
+  }
+  function litSearch(reset) {
+    var L = state.lit;
+    if (state.view.type !== "lit") { state.view = { type: "lit" }; }
+    if (reset) L.similar = null;
+    var term = litQuery();
+    if (!term) { litFlash("Önce en az bir kavrama terim ekleyin."); return; }
+    var my = ++litRun;
+    if (reset) {
+      L.res = { term: term, count: 0, next: 0, translation: "", warnings: [], years: null, ranAt: Date.now() };
+      L.articles = new Map(); L.sel = {};
+      state.articles = L.articles;
+    }
+    state.loading = true;
+    el.messages.innerHTML = "";
+    renderChrome(); renderLit(); render();
+    var got = [];
+    return esearchRaw({ term: term, retmax: LIT_PAGE, retstart: L.res.next, sort: L.sort }).then(function (r) {
+      if (my !== litRun) return;
+      L.res.count = parseInt(r.count, 10) || 0;
+      L.res.translation = r.querytranslation || "";
+      L.res.warnings = collectWarnings(r);
+      got = (r.idlist || []).map(String);
+      L.res.next += got.length;
+      renderLit();
+      return fetchInto(got, my);
+    }).then(function () {
+      if (my !== litRun) return;
+      state.loading = false;
+      render(); renderLit();
+      tagWatches(got);
+      if (reset) litHistogram(my);
+    }).catch(function (err) {
+      if (my !== litRun) return;
+      state.loading = false;
+      showErrors([{ err: err }], L.articles.size > 0);
+      render(); renderLit();
+    });
+  }
+  function litMore() {
+    var L = state.lit;
+    if (!L.res || state.loading) return;
+    if (!L.similar) { litSearch(false); return; }
+    var my = litRun;
+    var ids = L.similar.ids.slice(L.res.next, L.res.next + LIT_PAGE);
+    L.res.next += ids.length;
+    state.loading = true; render();
+    fetchInto(ids, my).then(function () {
+      state.loading = false; render(); renderLit(); tagWatches(ids);
+    }, function (err) { state.loading = false; showErrors([{ err: err }], true); render(); });
+  }
+  function litSimilar(pmid, kind) {
+    var src = state.articles.get(pmid) || store.saved[pmid] || state.lit.articles.get(pmid);
+    var L = state.lit;
+    var my = ++litRun;
+    state.view = { type: "lit" };
+    L.similar = { kind: kind, pmid: pmid, title: src ? src.title : "PMID " + pmid, ids: [] };
+    L.res = { term: "", count: 0, next: 0, translation: "", warnings: [], years: null, ranAt: Date.now() };
+    L.articles = new Map(); L.sel = {};
+    state.articles = L.articles;
+    state.loading = true;
+    el.messages.innerHTML = "";
+    renderChrome(); renderLit(); render();
+    window.scrollTo(0, 0);
+    elinkIds(pmid, kind === "citedin" ? "pubmed_pubmed_citedin" : "pubmed_pubmed").then(function (ids) {
+      if (my !== litRun) return;
+      L.similar.ids = ids.slice(0, 500);
+      L.res.count = L.similar.ids.length;
+      var first = L.similar.ids.slice(0, LIT_PAGE);
+      L.res.next = first.length;
+      renderLit();
+      return fetchInto(first, my).then(function () { tagWatches(first); });
+    }).then(function () {
+      if (my !== litRun) return;
+      state.loading = false; render(); renderLit();
+    }).catch(function (err) {
+      if (my !== litRun) return;
+      state.loading = false; showErrors([{ err: err }], false); render(); renderLit();
+    });
+  }
+  function litHistogram(my) {
+    var L = state.lit, f = L.filters, cur = new Date().getFullYear();
+    var to = Math.min(parseInt(f.to, 10) || cur, cur);
+    var from = parseInt(f.from, 10) || (to - 24);
+    if (to - from > 29) from = to - 29;
+    if (from > to) return;
+    var base = litQuery({ noYears: true });
+    var res = L.res;
+    var H = res.years = { from: from, to: to, counts: {}, older: null, explicit: !!f.from };
+    var years = [];
+    for (var y = to; y >= from; y--) years.push(y);
+    var tasks = years.map(function (yy) {
+      return function () {
+        return esearchRaw({ term: "(" + base + ") AND (" + yy + "[dp])", retmax: 0 }).then(function (r) {
+          H.counts[yy] = parseInt(r.count, 10) || 0;
+        });
+      };
+    });
+    if (!f.from) tasks.push(function () {
+      return esearchRaw({ term: "(" + base + ") AND (1800:" + (from - 1) + "[dp])", retmax: 0 }).then(function (r) {
+        H.older = parseInt(r.count, 10) || 0;
+      });
+    });
+    tasks.reduce(function (prev, t) {
+      return prev.then(function () {
+        if (state.lit.res !== res) return;   // yeni tarama başladıysa dur ("sonraki sayfa" durdurmaz)
+        return t().then(renderHist, function () {});
+      });
+    }, Promise.resolve());
+  }
+
+  /* hesaplanan özetler */
+  function litInsights() {
+    var j = {}, au = {}, tp = {};
+    state.lit.articles.forEach(function (a) {
+      var jn = (a.journal && a.journal.iso_abbreviation) || "";
+      if (jn) j[jn] = (j[jn] || 0) + 1;
+      var as = a.authors || [];
+      [as[0], as.length > 1 ? as[as.length - 1] : null].forEach(function (x) {
+        if (!x || !x.last_name) return;
+        var k = x.last_name + " " + (x.initials || "");
+        au[k.trim()] = (au[k.trim()] || 0) + 1;
+      });
+      a.__topics.forEach(function (t) { tp[t] = (tp[t] || 0) + 1; });
+    });
+    function top(o, n) {
+      return Object.keys(o).map(function (k) { return [k, o[k]]; })
+        .sort(function (x, y) { return y[1] - x[1] || (x[0] < y[0] ? -1 : 1); }).slice(0, n);
+    }
+    return { journals: top(j, 6), authors: top(au, 6).filter(function (x) { return x[1] > 1; }), topics: top(tp, 6) };
+  }
+  function suggestionsFor(c) {
+    var have = {};
+    c.terms.forEach(function (t) { have[t.toLowerCase().replace(/"/g, "")] = 1; });
+    var out = [];
+    c.terms.forEach(function (t) {
+      var k = t.toLowerCase().replace(/"/g, "").trim();
+      SYNONYMS.forEach(function (s) {
+        if (s[0].indexOf(k) < 0) return;
+        s[1].forEach(function (x) { if (!have[x.toLowerCase()] && out.indexOf(x) < 0) out.push(x); });
+      });
+    });
+    return out.slice(0, 8);
+  }
+
+  /* dışa aktarma */
+  function risOf(a) {
+    var L = [];
+    function add(tag, val) { if (val) L.push(tag + "  - " + String(val).replace(/\s+/g, " ").trim()); }
+    add("TY", "JOUR");
+    add("TI", a.title);
+    (a.authors || []).forEach(function (x) { add("AU", (x.last_name || "") + (x.fore_name ? ", " + x.fore_name : "")); });
+    var d = a.__date;
+    if (d) { add("PY", d.y); add("DA", d.y + "/" + pad(d.m) + "/" + (d.hasDay ? pad(d.d) : "") + "/"); }
+    add("T2", a.journal && a.journal.title);
+    add("J2", a.journal && a.journal.iso_abbreviation);
+    add("AB", a.abstract);
+    add("DO", a.identifiers.doi);
+    add("AN", a.identifiers.pmid);
+    add("UR", "https://pubmed.ncbi.nlm.nih.gov/" + a.identifiers.pmid + "/");
+    (a.article_types || []).forEach(function (t) { add("M3", t); });
+    var note = noteOf(a.identifiers.pmid);
+    if (note) add("N1", note);
+    L.push("ER  - ");
+    return L.join("\r\n");
+  }
+  function csvOf(list) {
+    function c(v) { v = String(v == null ? "" : v).replace(/\s+/g, " ").trim(); return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+    var rows = [["PMID", "DOI", "Yıl", "Dergi", "Quartile", "Başlık", "İlk yazar", "Yazarlar", "Yayın türü", "Takip sorguları", "Not"]];
+    list.forEach(function (a) {
+      var pmid = a.identifiers.pmid, jn = (a.journal && a.journal.iso_abbreviation) || "";
+      var as = a.authors || [];
+      var h = state.watchHits[pmid] || {};
+      rows.push([pmid, a.identifiers.doi, a.__date ? a.__date.y : "", jn,
+        Q_OF[jn.replace(/\./g, "").toLowerCase()] ? "Q" + Q_OF[jn.replace(/\./g, "").toLowerCase()] : "",
+        a.title, as[0] ? as[0].last_name + " " + (as[0].initials || "") : "",
+        as.map(function (x) { return x.last_name + " " + (x.initials || ""); }).join("; "),
+        (a.article_types || []).join("; "),
+        store.watch.filter(function (w) { return h[w.id]; }).map(function (w) { return w.name; }).join("; "),
+        noteOf(pmid)]);
+    });
+    return "﻿" + rows.map(function (r) { return r.map(c).join(","); }).join("\r\n");
+  }
+  function download(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime });
+      var u = URL.createObjectURL(blob);
+      var x = document.createElement("a");
+      x.href = u; x.download = name;
+      document.body.appendChild(x); x.click();
+      setTimeout(function () { URL.revokeObjectURL(u); x.remove(); }, 800);
+    } catch (e) { litFlash("Dosya indirilemedi: " + e.message); }
+  }
+  function fileStem() {
+    var L = state.lit;
+    var base = L.similar ? (L.similar.kind === "citedin" ? "atiflar-" : "benzer-") + L.similar.pmid
+      : (L.scanName || (L.concepts[0] && L.concepts[0].terms[0]) || "tarama");
+    return "literatur-" + String(base).toLowerCase().replace(/[^a-z0-9ğüşöçı]+/gi, "-").replace(/^-|-$/g, "").slice(0, 40) +
+      "-" + fmtDay(new Date()).replace(/\//g, "");
+  }
+  function selectedArticles() {
+    var L = state.lit, out = [];
+    L.articles.forEach(function (a, id) { if (L.sel[id]) out.push(a); });
+    return out;
+  }
+  function exportAll() {
+    var L = state.lit;
+    if (!L.res || L.exporting) return;
+    var my = litRun;
+    var idsP = L.similar ? Promise.resolve(L.similar.ids.slice(0, 500))
+      : esearchRaw({ term: L.res.term, retmax: 500, sort: L.sort }).then(function (r) { return (r.idlist || []).map(String); });
+    L.exporting = "kimlikler alınıyor…"; renderLit();
+    idsP.then(function (ids) {
+      var all = [], done = 0;
+      return chunk(ids, 100).reduce(function (prev, b) {
+        return prev.then(function () {
+          if (my !== litRun) return;
+          return efetch(b).then(function (arts) {
+            arts.forEach(function (a) { all.push(hydrate(a, "lit")); });
+            done += b.length;
+            L.exporting = done + "/" + ids.length; renderLit();
+          });
+        });
+      }, Promise.resolve()).then(function () {
+        if (my !== litRun) return;
+        download(fileStem() + ".ris", all.map(risOf).join("\r\n\r\n") + "\r\n", "application/x-research-info-systems");
+      });
+    }).catch(function (err) { showErrors([{ err: err }], true); })
+      .then(function () { L.exporting = ""; renderLit(); });
+  }
+
+  /* kayıtlı taramalar */
+  function snapshot() {
+    var L = state.lit;
+    return { mode: L.mode, concepts: JSON.parse(JSON.stringify(L.concepts)), free: L.free,
+      filters: JSON.parse(JSON.stringify(L.filters)), sort: L.sort };
+  }
+  function applySnapshot(s) {
+    var L = state.lit;
+    L.mode = s.mode || "build";
+    L.concepts = (s.concepts && s.concepts.length ? s.concepts : [blankConcept()]).map(normConcept);
+    L.free = s.free || "";
+    L.filters = Object.assign(defaultFilters(), s.filters || {});
+    L.sort = s.sort || "";
+    L.refine = [];
+    saveLit();
+  }
+  function saveScan() {
+    var L = state.lit;
+    var name = String(L.scanName || "").trim() || (L.concepts[0] && L.concepts[0].terms.slice(0, 2).join(" / ")) || "Tarama";
+    if (!coreQuery(L)) { litFlash("Kaydetmek için önce bir sorgu kurun."); return; }
+    var sc = Object.assign(snapshot(), { id: "s" + Date.now().toString(36), name: name,
+      lastRun: Date.now(), lastCount: L.res ? L.res.count : null, newCount: 0 });
+    store.scans.push(sc); saveScans();
+    L.scanName = "";
+    litFlash("“" + name + "” kaydedildi. Bir dahaki girişte o günden beri eklenen yayınlar sayılır.");
+  }
+  function runScan(id, onlyNew) {
+    var sc = store.scans.filter(function (x) { return x.id === id; })[0];
+    if (!sc) return;
+    var since = sc.lastRun;
+    applySnapshot(sc);
+    if (onlyNew && since) {
+      var d = fmtDay(new Date(since));
+      state.lit.refine = [{ label: d.split("/").reverse().join(".") + " sonrası eklenenler", term: '("' + d + '"[edat] : "3000"[edat])' }];
+    }
+    state.lit.scanName = sc.name;
+    sc.lastRun = Date.now(); sc.newCount = 0;
+    saveScans();
+    var p = litSearch(true);
+    if (p && !onlyNew) p.then(function () {
+      if (state.lit.res) { sc.lastCount = state.lit.res.count; saveScans(); renderLit(); }
+    });
+  }
+  var scansChecked = false;
+  function checkScans() {
+    if (scansChecked) return;
+    scansChecked = true;
+    store.scans.reduce(function (prev, sc) {
+      return prev.then(function () {
+        if (!sc.lastRun) return;
+        if (fmtDay(new Date(sc.lastRun)) === fmtDay(new Date())) { sc.newCount = 0; return; }   // bugün zaten bakıldı
+        var q = buildQuery(sc);
+        if (!q) return;
+        var d = fmtDay(new Date(sc.lastRun));
+        return esearchRaw({ term: "(" + q + ") AND (\"" + d + "\"[edat] : \"3000\"[edat])", retmax: 0 }).then(function (r) {
+          sc.newCount = parseInt(r.count, 10) || 0;
+          saveScans();
+          if (state.view.type === "lit") renderLit();
+        }, function () {});
+      });
+    }, Promise.resolve());
+  }
+
+  /* canlı kavram sayımı */
+  var countTimer = null, countRun = 0;
+  function scheduleCounts() {
+    clearTimeout(countTimer);
+    countTimer = setTimeout(runCounts, 900);
+  }
+  function runCounts() {
+    var L = state.lit, my = ++countRun;
+    var jobs = [];
+    if (L.mode === "build") {
+      L.concepts.forEach(function (c, i) {
+        var q = conceptQ(c);
+        if (q) jobs.push({ key: "c" + i, q: q });
+        else delete L.counts["c" + i];
+      });
+    }
+    var all = litQuery();
+    if (all) jobs.push({ key: "all", q: all }); else delete L.counts.all;
+    jobs.reduce(function (prev, j) {
+      return prev.then(function () {
+        if (my !== countRun) return;
+        return esearchRaw({ term: j.q, retmax: 0 }).then(function (r) {
+          if (my !== countRun) return;
+          L.counts[j.key] = parseInt(r.count, 10) || 0;
+          paintCounts();
+        }, function () { L.counts[j.key] = null; paintCounts(); });
+      });
+    }, Promise.resolve());
+  }
+  function paintCounts() {
+    var L = state.lit;
+    var nodes = el.lit.querySelectorAll("[data-count]");
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].dataset.count, v = L.counts[k];
+      nodes[i].textContent = v == null ? "" : (k === "all" ? "≈ " + nf(v) + " sonuç" : nf(v));
+    }
+  }
+
+  var flashTimer = null;
+  function litFlash(t) {
+    state.lit.flash = t;
+    renderLit();
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () { state.lit.flash = ""; renderLit(); }, 5000);
+  }
+
+  /* ---------- literatür paneli çizimi ---------- */
+  function renderLit() {
+    if (!el.lit) return;
+    if (state.view.type !== "lit") { el.lit.hidden = true; return; }
+    el.lit.hidden = false;
+    var L = state.lit;
+    var act = document.activeElement;
+    var refocus = act && el.lit.contains(act) && act.dataset ? (act.dataset.term != null ? { term: act.dataset.term } : (act.dataset.litFocus ? { id: act.dataset.litFocus } : null)) : null;
+
+    var h = "";
+    h += '<div class="lit-card">' +
+      '<div class="lit-head"><div><p class="kicker">PubMed · tüm zamanlar</p><h2>Literatür tarama</h2></div>' +
+      '<div class="seg" role="group" aria-label="Sorgu biçimi">' +
+        '<button type="button" data-lit-mode="build" aria-pressed="' + (L.mode === "build") + '">Kavram kurucu</button>' +
+        '<button type="button" data-lit-mode="free" aria-pressed="' + (L.mode === "free") + '">Serbest sorgu</button>' +
+      "</div></div>";
+
+    // kayıtlı taramalar + hazır stratejiler
+    if (store.scans.length) {
+      h += '<div class="lit-row"><span class="row-label">Kayıtlı</span>' + store.scans.map(function (s) {
+        return '<span class="scan"><button type="button" class="chip" data-scan="' + esc(s.id) + '" title="' + esc(buildQuery(s)) + '">' + esc(s.name) +
+          (s.lastCount != null ? '<span class="n">' + nf(s.lastCount) + "</span>" : "") + "</button>" +
+          (s.newCount ? '<button type="button" class="scan-new" data-scan-new="' + esc(s.id) + '" title="Son taramadan beri PubMed\'e eklenenler">+' + nf(s.newCount) + " yeni</button>" : "") +
+          '<button type="button" class="scan-del" data-scan-del="' + esc(s.id) + '" aria-label="Taramayı sil" title="Sil">×</button></span>';
+      }).join("") + "</div>";
+    }
+    h += '<details class="lit-tpl"' + (store.scans.length ? "" : " open") + '><summary>Hazır stratejiler</summary><div class="lit-row">' +
+      LIT_TEMPLATES.map(function (t, i) { return '<button type="button" class="chip ghost" data-tpl="' + i + '">' + esc(t.name) + "</button>"; }).join("") +
+      "</div></details>";
+
+    if (L.mode === "build") {
+      var posN = 0;
+      h += '<div class="concepts">';
+      L.concepts.forEach(function (c, i) {
+        if (!c.not) posN++;
+        var sugs = suggestionsFor(c);
+        if (i > 0) h += '<div class="c-join">' + (c.not ? "DEĞİL" : "VE") + "</div>";
+        h += '<div class="concept' + (c.not ? " not" : "") + '">' +
+          '<div class="c-head">' +
+            '<span class="c-op">' + (c.not ? "HARİÇ" : "KAVRAM " + posN) + "</span>" +
+            '<select data-field="' + i + '" aria-label="Alan">' + LIT_FIELDS.map(function (f) {
+              return '<option value="' + f.id + '"' + (c.field === f.id ? " selected" : "") + ">" + f.label + "</option>";
+            }).join("") + "</select>" +
+            '<span class="c-hint">terimler kendi içinde VEYA</span>' +
+            '<span class="c-count" data-count="c' + i + '" title="Bu kavramın tek başına PubMed sonucu"></span>' +
+            (L.concepts.length > 1 ? '<button type="button" class="c-del" data-cdel="' + i + '" aria-label="Kavramı sil">×</button>' : "") +
+          "</div>" +
+          '<div class="c-terms">' + c.terms.map(function (t, k) {
+            return '<span class="term">' + esc(t) + '<button type="button" data-tdel="' + i + ":" + k + '" aria-label="Terimi sil">×</button></span>';
+          }).join("") +
+          '<input type="text" data-term="' + i + '" placeholder="' + (c.terms.length ? "eşanlamlı ekle…" : (c.not ? "dışlanacak terim, ör. pediatric" : "terim yaz, Enter — ör. PSMA")) + '" aria-label="Terim ekle"></div>' +
+          (sugs.length ? '<div class="c-sug"><span>Öneri:</span>' + sugs.map(function (x) {
+            return '<button type="button" class="chip" data-sug-add="' + i + '" data-val="' + esc(x) + '">+ ' + esc(x) + "</button>";
+          }).join("") + "</div>" : "") +
+        "</div>";
+      });
+      h += "</div>" +
+        '<div class="lit-row c-add"><button type="button" data-cadd="and">+ Kavram (VE)</button>' +
+        '<button type="button" data-cadd="not">+ Hariç tut (DEĞİL)</button></div>';
+    } else {
+      h += '<textarea class="lit-free" data-lit-focus="free" data-free="1" spellcheck="false" placeholder="PubMed sorgusu — ör. (PSMA[tiab] AND lutetium[tiab]) AND (FDG[tiab] OR &quot;dual tracer&quot;[tiab])">' + esc(L.free) + "</textarea>";
+      if (store.watch.length) {
+        h += '<div class="lit-row"><span class="row-label">Takip sorgusundan al</span>' + store.watch.map(function (w) {
+          return '<button type="button" class="chip ghost" data-from-watch="' + esc(w.id) + '">' + esc(w.name) + "</button>";
+        }).join("") + "</div>";
+      }
+    }
+
+    var preview = litQuery();
+    h += '<div class="lit-preview"><span class="row-label">PubMed sorgusu</span><code id="lit-q">' + esc(preview || "— kavramlara terim ekleyin —") + "</code>" +
+      (L.mode === "build" && preview ? '<button type="button" class="mini" data-to-free="1" title="Kurulan sorguyu serbest metin olarak düzenle">düzenle</button>' : "") + "</div>";
+
+    // filtreler
+    var f = L.filters, cur = new Date().getFullYear();
+    h += '<div class="lit-filters">' +
+      '<div class="row"><span class="row-label">Yıl</span>' +
+        '<input type="number" inputmode="numeric" min="1800" max="' + cur + '" data-year="from" value="' + esc(f.from) + '" placeholder="başlangıç" aria-label="Başlangıç yılı">' +
+        "<span>–</span>" +
+        '<input type="number" inputmode="numeric" min="1800" max="' + cur + '" data-year="to" value="' + esc(f.to) + '" placeholder="bitiş" aria-label="Bitiş yılı">' +
+        '<div class="seg">' + [["", "Tümü"], ["5", "Son 5 yıl"], ["10", "Son 10 yıl"]].map(function (p) {
+          var on = p[0] === "" ? !f.from && !f.to : (String(cur - Number(p[0]) + 1) === String(f.from) && !f.to);
+          return '<button type="button" data-yq="' + p[0] + '" aria-pressed="' + on + '">' + p[1] + "</button>";
+        }).join("") + "</div></div>" +
+      '<div class="row"><span class="row-label">Tür</span>' + LIT_TYPES.map(function (t) {
+        return '<button type="button" class="chip" data-ltype="' + t.id + '" aria-pressed="' + !!f.types[t.id] + '">' + t.label + "</button>";
+      }).join("") + "</div>" +
+      '<div class="row">' +
+        [["lang", "Yalnız İngilizce"], ["human", "İnsan çalışmaları"], ["abstract", "Özeti olanlar"], ["freeft", "Ücretsiz tam metin"]].map(function (t) {
+          return '<label class="tog"><input type="checkbox" data-ltog="' + t[0] + '"' + (f[t[0]] ? " checked" : "") + "> " + t[1] + "</label>";
+        }).join("") + "</div>" +
+      '<div class="row"><span class="row-label">Kapsam</span><select data-scope aria-label="Dergi kapsamı">' + LIT_SCOPES.map(function (s) {
+        return '<option value="' + s.id + '"' + (f.scope === s.id ? " selected" : "") + ">" + s.label + "</option>";
+      }).join("") + "</select>" +
+      '<span class="row-label" style="margin-left:8px">Sırala</span><div class="seg">' + LIT_SORTS.map(function (s) {
+        return '<button type="button" data-lsort="' + s.id + '" aria-pressed="' + (L.sort === s.id) + '">' + s.label + "</button>";
+      }).join("") + "</div></div>" +
+      "</div>";
+
+    h += '<div class="lit-actions">' +
+      '<button type="button" class="btn-primary" data-lit-go="1">Tara</button>' +
+      '<span class="lit-total" data-count="all"></span>' +
+      '<span class="spacer"></span>' +
+      '<input type="text" data-lit-focus="scanname" data-scanname="1" value="' + esc(L.scanName) + '" placeholder="Tarama adı" aria-label="Tarama adı">' +
+      '<button type="button" data-scan-save="1">Taramayı kaydet</button>' +
+      '<button type="button" data-to-watch="1" title="Bu sorguyu gündem akışına takip sorgusu olarak ekler">Takibe al</button>' +
+      (preview ? '<a class="ext" href="https://pubmed.ncbi.nlm.nih.gov/?term=' + encodeURIComponent(preview) + '" target="_blank" rel="noopener noreferrer">PubMed\'de aç ↗</a>' : "") +
+      "</div>" +
+      (L.flash ? '<p class="lit-flash" role="status">' + esc(L.flash) + "</p>" : "") +
+      "</div>";
+
+    // sonuç özeti
+    if (L.res) {
+      h += '<div class="lit-card lit-summary">';
+      if (L.similar) {
+        h += '<div class="lit-banner"><span class="row-label">' + (L.similar.kind === "citedin" ? "Bu makaleye atıf yapanlar (PMC)" : "Benzer makaleler (PubMed)") + "</span>" +
+          '<p class="lit-src">' + esc(L.similar.title) + "</p>" +
+          '<button type="button" class="mini" data-back-search="1">← Taramaya dön</button></div>';
+      }
+      if (L.refine.length) {
+        h += '<div class="lit-row"><span class="row-label">Daraltma</span>' + L.refine.map(function (r, i) {
+          return '<button type="button" class="chip" aria-pressed="true" data-unrefine="' + i + '">' + esc(r.label) + '<span class="x">×</span></button>';
+        }).join("") + "</div>";
+      }
+      h += '<div class="lit-big"><b>' + (state.loading && !L.res.count ? "…" : nf(L.res.count)) + "</b><span>" +
+        (L.similar ? "kayıt" : "yayın") + "</span>" +
+        (L.res.next ? '<span class="muted">· ilk ' + nf(Math.min(L.res.next, L.res.count)) + " yüklendi</span>" : "") + "</div>";
+      if (L.res.warnings.length) {
+        h += '<div class="lit-warn"><b>Sorgu uyarısı:</b> ' + L.res.warnings.map(esc).join(" · ") +
+          '<br><span class="muted">Tırnak içindeki ifade hiç geçmiyorsa tırnağı kaldırın veya ifadeyi kısaltın.</span></div>';
+      }
+      if (L.res.translation) {
+        h += '<details class="lit-trans"><summary>PubMed sorguyu nasıl yorumladı</summary><code>' + esc(L.res.translation) + "</code></details>";
+      }
+      h += '<div id="lit-hist">' + histHTML() + "</div>";
+      if (L.articles.size) {
+        var ins = litInsights();
+        var maxJ = ins.journals.length ? ins.journals[0][1] : 1;
+        var maxA = ins.authors.length ? ins.authors[0][1] : 1;
+        h += '<div class="insights">' +
+          '<div><h4>Dergiler</h4><div class="ins-list">' + ins.journals.map(function (x) {
+            var q = Q_OF[x[0].replace(/\./g, "").toLowerCase()];
+            return '<button type="button" lang="en" style="--w:' + Math.round(100 * x[1] / maxJ) + '%" data-refine-j="' + esc(x[0]) + '" title="Bu dergiyle daralt"><span>' + esc(x[0]) + (q ? ' <i>Q' + q + "</i>" : "") + "</span><b>" + x[1] + "</b></button>";
+          }).join("") + "</div></div>" +
+          (ins.authors.length ? '<div><h4>Sık görülen yazarlar</h4><div class="ins-list">' + ins.authors.map(function (x) {
+            return '<button type="button" style="--w:' + Math.round(100 * x[1] / maxA) + '%" data-refine-a="' + esc(x[0]) + '" title="Bu yazarla daralt"><span>' + esc(x[0]) + "</span><b>" + x[1] + "</b></button>";
+          }).join("") + "</div></div>" : "") +
+          (ins.topics.length ? '<div><h4>Konu dağılımı</h4><div class="ins-list">' + ins.topics.map(function (x) {
+            var t = TOPICS.filter(function (y) { return y.id === x[0]; })[0];
+            return '<button type="button" style="--w:' + Math.round(100 * x[1] / L.articles.size) + '%" data-topic-pick="' + x[0] + '" title="Yüklenen sonuçları bu konuyla süz"><span>' + esc(t ? t.label : x[0]) + "</span><b>" + x[1] + "</b></button>";
+          }).join("") + "</div></div>" : "") +
+          '</div><p class="muted small">Dergi, yazar ve konu dağılımı yüklenen ilk ' + nf(L.articles.size) + " sonuçtan hesaplanır; bir dergiye ya da yazara tıklamak taramayı onunla daraltır.</p>";
+      }
+      var selN = Object.keys(L.sel).filter(function (k) { return L.sel[k]; }).length;
+      h += '<div class="lit-toolbar">' +
+        '<button type="button" class="mini" data-sel-page="1">Yüklenenlerin tümünü seç</button>' +
+        (selN ? '<span class="sel-n">' + selN + " seçili</span>" +
+          '<button type="button" class="mini" data-sel-save="1">☆ Kaydet</button>' +
+          '<button type="button" class="mini" data-sel-ris="1">RIS</button>' +
+          '<button type="button" class="mini" data-sel-csv="1">CSV</button>' +
+          '<button type="button" class="mini" data-sel-clear="1">Seçimi temizle</button>' : '<span class="muted">Sonuçlardaki kutucuklarla seçip dışa aktarabilirsiniz</span>') +
+        '<span class="spacer"></span>' +
+        '<button type="button" class="mini" data-export-all="1"' + (L.exporting ? " disabled" : "") + ">" +
+          (L.exporting ? "Hazırlanıyor " + esc(L.exporting) : "Tümünü dışa aktar (RIS, en çok 500)") + "</button>" +
+        "</div>";
+      h += "</div>";
+    }
+
+    el.lit.innerHTML = h;
+    paintCounts();
+    if (refocus) {
+      var n = refocus.term != null ? el.lit.querySelector('[data-term="' + refocus.term + '"]') : el.lit.querySelector('[data-lit-focus="' + refocus.id + '"]');
+      if (n) { n.focus(); if (n.setSelectionRange && n.value != null) n.setSelectionRange(n.value.length, n.value.length); }
+    }
+  }
+  function histHTML() {
+    var L = state.lit;
+    var H = L.res && L.res.years;
+    if (!H) return "";
+    var ys = [];
+    for (var y = H.from; y <= H.to; y++) ys.push(y);
+    var vals = ys.map(function (y) { return H.counts[y]; });
+    var max = Math.max.apply(null, vals.filter(function (v) { return v != null; }).concat([H.older || 0, 1]));
+    var peak = null;
+    ys.forEach(function (y) { if (H.counts[y] != null && (peak == null || H.counts[y] > H.counts[peak])) peak = y; });
+    var bars = "";
+    if (H.older != null || !H.explicit) {
+      var ov = H.older;
+      bars += '<button type="button" class="older' + (ov == null ? " pending" : "") + '" style="height:' + (ov == null ? 6 : Math.max(3, Math.round(100 * ov / max))) + '%" ' +
+        'data-hist-older="1" title="' + (H.from - 1) + " ve öncesi: " + (ov == null ? "…" : nf(ov)) + '" aria-label="' + (H.from - 1) + ' ve öncesi"></button>';
+    }
+    ys.forEach(function (y) {
+      var v = H.counts[y];
+      bars += '<button type="button" class="' + (v == null ? "pending" : "") + (y === peak ? " peak" : "") + '" style="height:' + (v == null ? 6 : Math.max(v ? 3 : 1, Math.round(100 * v / max))) + '%" ' +
+        'data-hist-year="' + y + '" title="' + y + ": " + (v == null ? "…" : nf(v) + " yayın") + '" aria-label="' + y + " yılı, " + (v == null ? "yükleniyor" : nf(v) + " yayın") + '"></button>';
+    });
+    var doneN = vals.filter(function (v) { return v != null; }).length;
+    return '<div class="hist-head"><span class="row-label">Yıllara göre yayın</span>' +
+      (peak != null ? '<span class="muted">zirve ' + peak + " · " + nf(H.counts[peak]) + "</span>" : "") +
+      (doneN < ys.length ? '<span class="muted">hesaplanıyor ' + doneN + "/" + ys.length + "</span>" : '<span class="muted">bir yıla tıklayınca o yıla daralır</span>') +
+      '</div><div class="hist">' + bars + '</div><div class="hist-axis"><span>' + (H.older != null || !H.explicit ? "≤" + (H.from - 1) : H.from) +
+      "</span><span>" + Math.round((H.from + H.to) / 2) + "</span><span>" + H.to + "</span></div>";
+  }
+  function renderHist() {
+    var n = document.getElementById("lit-hist");
+    if (n) n.innerHTML = histHTML();
+  }
+
+  /* ---------- literatür olayları ---------- */
+  function addTerms(i, raw) {
+    var c = state.lit.concepts[i];
+    if (!c) return;
+    String(raw || "").split(/[;,\n]+/).forEach(function (t) {
+      t = t.trim();
+      if (t && c.terms.map(function (x) { return x.toLowerCase(); }).indexOf(t.toLowerCase()) < 0) c.terms.push(t);
+    });
+    builderChanged();
+  }
+  function builderChanged() {
+    saveLit();
+    renderLit();
+    scheduleCounts();
+  }
+  function setYears(from, to) {
+    state.lit.filters.from = from ? String(from) : "";
+    state.lit.filters.to = to ? String(to) : "";
+  }
+
+  el.lit.addEventListener("keydown", function (ev) {
+    var t = ev.target;
+    if (t.dataset && t.dataset.term != null) {
+      var i = Number(t.dataset.term);
+      if (ev.key === "Enter" || ev.key === ",") {
+        ev.preventDefault();
+        if (t.value.trim()) { addTerms(i, t.value); }
+        else if (ev.key === "Enter" && !ev.isComposing) litSearch(true);
+      } else if (ev.key === "Backspace" && !t.value) {
+        var c = state.lit.concepts[i];
+        if (c && c.terms.length) { c.terms.pop(); builderChanged(); }
+      }
+      return;
+    }
+    if (t.dataset && t.dataset.free && ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); litSearch(true); }
+    if (t.dataset && t.dataset.scanname && ev.key === "Enter") { ev.preventDefault(); saveScan(); }
+  });
+  el.lit.addEventListener("paste", function (ev) {
+    var t = ev.target;
+    if (!(t.dataset && t.dataset.term != null)) return;
+    var txt = (ev.clipboardData || window.clipboardData).getData("text");
+    if (/[;,\n]/.test(txt)) { ev.preventDefault(); addTerms(Number(t.dataset.term), txt); }
+  });
+  el.lit.addEventListener("focusout", function (ev) {
+    var t = ev.target;
+    // yazılıp Enter'a basılmadan bırakılan terim kaybolmasın
+    // Önce yalnız veriye ekle; çizimi o sırada yapılan tıklama bittikten sonra yap
+    // (yoksa düzen kayar ve tıklanan düğme tıklamayı kaçırır).
+    if (t.dataset && t.dataset.term != null && t.value.trim()) {
+      var i = Number(t.dataset.term), c = state.lit.concepts[i];
+      if (!c) return;
+      t.value.split(/[;,\n]+/).forEach(function (x) {
+        x = x.trim();
+        if (x && c.terms.map(function (y) { return y.toLowerCase(); }).indexOf(x.toLowerCase()) < 0) c.terms.push(x);
+      });
+      t.dataset.committed = "1";
+      saveLit();
+      scheduleCounts();
+      renderLitSoon();   // önizleme de burada güncellenir; hemen güncellersek kutu uzayıp düzeni kaydırır
+    }
+  });
+  var pendingRender = null;
+  function renderLitSoon() {
+    if (pendingRender) return;
+    function onClick() { setTimeout(done, 0); }
+    function done() {
+      if (!pendingRender) return;
+      clearTimeout(pendingRender); pendingRender = null;
+      document.removeEventListener("click", onClick, true);
+      renderLit();
+    }
+    document.addEventListener("click", onClick, true);
+    pendingRender = setTimeout(done, 800);
+  }
+  el.lit.addEventListener("input", function (ev) {
+    var t = ev.target, L = state.lit;
+    if (t.dataset && t.dataset.free) {
+      L.free = t.value; saveLit();
+      var code = document.getElementById("lit-q");
+      if (code) code.textContent = litQuery() || "—";
+      scheduleCounts();
+    }
+    if (t.dataset && t.dataset.scanname) L.scanName = t.value;
+  });
+  el.lit.addEventListener("change", function (ev) {
+    var t = ev.target, L = state.lit;
+    if (t.dataset.field != null) { L.concepts[Number(t.dataset.field)].field = t.value; builderChanged(); return; }
+    if (t.dataset.year) {
+      var v = t.value.replace(/\D/g, "").slice(0, 4);
+      L.filters[t.dataset.year] = v; builderChanged(); return;
+    }
+    if (t.dataset.ltog) { L.filters[t.dataset.ltog] = t.checked; builderChanged(); return; }
+    if (t.dataset.scope != null) { L.filters.scope = t.value; builderChanged(); return; }
+  });
+  el.lit.addEventListener("click", function (ev) {
+    var L = state.lit, b = ev.target.closest("button, a");
+    if (!b || !el.lit.contains(b)) return;
+    var d = b.dataset;
+    if (d.litMode) {
+      if (d.litMode === "free" && L.mode === "build" && !L.free.trim()) {
+        L.free = coreQuery(L);   // boş serbest kutuya kurulan sorguyu taşı
+      }
+      L.mode = d.litMode; builderChanged(); return;
+    }
+    if (d.toFree) { L.free = litQuery({ noRefine: true }); L.mode = "free"; L.filters = Object.assign(defaultFilters(), { scope: "all" }); builderChanged(); return; }
+    if (d.fromWatch) { var w = store.watch.filter(function (x) { return x.id === d.fromWatch; })[0]; if (w) { L.free = w.query; L.scanName = w.name; builderChanged(); } return; }
+    if (d.tdel) { var p = d.tdel.split(":"); L.concepts[Number(p[0])].terms.splice(Number(p[1]), 1); builderChanged(); return; }
+    if (d.sugAdd != null) { addTerms(Number(d.sugAdd), d.val); return; }
+    if (d.cdel != null) { L.concepts.splice(Number(d.cdel), 1); if (!L.concepts.some(function (c) { return !c.not; })) L.concepts.unshift(blankConcept()); L.counts = {}; builderChanged(); return; }
+    if (d.cadd) {
+      if (d.cadd === "not") L.concepts.push(blankConcept(true));
+      else { var at = 0; L.concepts.forEach(function (c, i) { if (!c.not) at = i + 1; }); L.concepts.splice(at, 0, blankConcept()); }
+      L.counts = {};
+      builderChanged();
+      var inputs = el.lit.querySelectorAll("[data-term]");
+      var target = d.cadd === "not" ? inputs[inputs.length - 1] : null;
+      if (!target) { for (var k = 0; k < inputs.length; k++) { if (!L.concepts[Number(inputs[k].dataset.term)].terms.length) { target = inputs[k]; break; } } }
+      if (target) target.focus();
+      return;
+    }
+    if (d.tpl != null) {
+      var tp = LIT_TEMPLATES[Number(d.tpl)];
+      applySnapshot({ mode: "build", concepts: tp.concepts.map(normConcept), filters: Object.assign(defaultFilters(), tp.filters || {}), sort: "" });
+      L.scanName = tp.name; L.counts = {};
+      renderLit(); scheduleCounts(); litSearch(true);
+      return;
+    }
+    if (d.yq != null) {
+      var cur = new Date().getFullYear();
+      if (d.yq === "") setYears("", ""); else setYears(cur - Number(d.yq) + 1, "");
+      builderChanged(); return;
+    }
+    if (d.ltype) { L.filters.types[d.ltype] = !L.filters.types[d.ltype]; if (!L.filters.types[d.ltype]) delete L.filters.types[d.ltype]; builderChanged(); return; }
+    if (d.lsort != null) { L.sort = d.lsort; saveLit(); if (L.res && !L.similar) litSearch(true); else renderLit(); return; }
+    if (d.litGo) { litSearch(true); return; }
+    if (d.scanSave) { saveScan(); return; }
+    if (d.toWatch) {
+      var q = L.mode === "free" ? L.free.trim() : litQuery({ noYears: true, noRefine: true });
+      if (!q) { litFlash("Önce bir sorgu kurun."); return; }
+      if (store.watch.some(function (w) { return w.query === q; })) { litFlash("Bu sorgu zaten takipte."); return; }
+      var nm = String(L.scanName || "").trim() || (L.concepts[0] && L.concepts[0].terms.slice(0, 2).join(" / ")) || q.slice(0, 28);
+      store.watch.push({ id: "w" + Date.now().toString(36), name: nm, query: q });
+      saveWatch(); renderWatchRow();
+      litFlash("“" + nm + "” takip sorgularına eklendi; gündem akışında bu sorguya uyan yazılar etiketlenecek.");
+      return;
+    }
+    if (d.scan) { runScan(d.scan, false); return; }
+    if (d.scanNew) { runScan(d.scanNew, true); return; }
+    if (d.scanDel) {
+      var sc = store.scans.filter(function (x) { return x.id === d.scanDel; })[0];
+      if (sc && b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "sil?"; b.classList.add("armed"); setTimeout(function () { renderLit(); }, 3000); return; }
+      store.scans = store.scans.filter(function (x) { return x.id !== d.scanDel; }); saveScans(); renderLit(); return;
+    }
+    if (d.backSearch) { L.similar = null; L.res = null; L.articles = new Map(); state.articles = L.articles; render(); renderLit(); if (litQuery()) litSearch(true); return; }
+    if (d.unrefine != null) { L.refine.splice(Number(d.unrefine), 1); litSearch(true); return; }
+    if (d.refineJ) { L.refine.push({ label: "Dergi: " + d.refineJ, term: '"' + d.refineJ + '"[ta]' }); litSearch(true); return; }
+    if (d.refineA) { L.refine.push({ label: "Yazar: " + d.refineA, term: '"' + d.refineA + '"[au]' }); litSearch(true); return; }
+    if (d.topicPick) { state.topics = {}; state.topics[d.topicPick] = true; render(); el.feed.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (d.histYear) { setYears(d.histYear, d.histYear); saveLit(); litSearch(true); return; }
+    if (d.histOlder) { var H = L.res && L.res.years; if (H) { setYears("", H.from - 1); saveLit(); litSearch(true); } return; }
+    if (d.selPage) { L.articles.forEach(function (a, id) { L.sel[id] = 1; }); syncPicks(); renderLit(); return; }
+    if (d.selClear) { L.sel = {}; syncPicks(); renderLit(); return; }
+    if (d.selSave) {
+      selectedArticles().forEach(function (a) { if (!store.saved[a.identifiers.pmid]) toggleSave(a.identifiers.pmid); });
+      litFlash("Seçilenler Kaydedilenler'e eklendi."); return;
+    }
+    if (d.selRis) { download(fileStem() + ".ris", selectedArticles().map(risOf).join("\r\n\r\n") + "\r\n", "application/x-research-info-systems"); return; }
+    if (d.selCsv) { download(fileStem() + ".csv", csvOf(selectedArticles()), "text/csv;charset=utf-8"); return; }
+    if (d.exportAll) { exportAll(); return; }
+  });
+  function syncPicks() {
+    var boxes = el.feed.querySelectorAll("input[data-pick]");
+    for (var i = 0; i < boxes.length; i++) {
+      var id = boxes[i].closest("[data-pmid]").dataset.pmid;
+      boxes[i].checked = !!state.lit.sel[id];
+    }
+  }
+
+  /* ---------- olaylar ---------- */
+  function toggleHelp(open) {
+    el.helpPanel.hidden = !open;
+    el.helpBtn.setAttribute("aria-expanded", String(open));
+    writeLS("ntg.helpSeen", 1);
+  }
+  el.helpBtn.addEventListener("click", function () { toggleHelp(el.helpPanel.hidden); });
+  el.helpClose.addEventListener("click", function () { toggleHelp(false); });
+  el.themeSeg.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-theme]");
+    if (!b) return;
+    state.theme = b.dataset.theme;
+    applyTheme(); savePrefs();
+  });
+  el.windowSeg.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-days]");
+    if (!b) return;
+    state.days = parseInt(b.dataset.days, 10);
+    buildWindowSeg(); savePrefs(); invalidateCache(); load(true);
+  });
+
+  el.groupRow.addEventListener("click", function (ev) {
+    var del = ev.target.closest("[data-gdel]");
+    if (del) {
+      ev.stopPropagation();
+      deleteGroup(del.dataset.gdel);
+      render();
+      return;
+    }
+    if (ev.target.closest("[data-group-add]")) {
+      el.groupForm.hidden = !el.groupForm.hidden;
+      if (!el.groupForm.hidden) el.gfName.focus();
+      return;
+    }
+    var g = ev.target.closest("[data-sgroup]");
+    if (!g) return;
+    state.savedGroup = g.dataset.sgroup; savePrefs();
+    render();
+  });
+
+  function submitGroup() {
+    var id = addGroup(el.gfName.value);
+    if (!id) { el.gfName.focus(); return; }
+    el.gfName.value = "";
+    el.groupForm.hidden = true;
+    state.savedGroup = id; savePrefs();
+    render();
+  }
+  el.gfAdd.addEventListener("click", submitGroup);
+  el.gfCancel.addEventListener("click", function () { el.groupForm.hidden = true; });
+  el.gfName.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter") { ev.preventDefault(); submitGroup(); }
+    if (ev.key === "Escape") el.groupForm.hidden = true;
+  });
+
+  el.feed.addEventListener("change", function (ev) {
+    var pk = ev.target.closest("input[data-pick]");
+    if (pk) {
+      var pid = pk.closest("[data-pmid]").dataset.pmid;
+      if (pk.checked) state.lit.sel[pid] = 1; else delete state.lit.sel[pid];
+      renderLit();
+      return;
+    }
+    var cb = ev.target.closest("input[data-gid]");
+    if (!cb) return;
+    var node = cb.closest("[data-pmid]");
+    if (node) toggleGroup(node.dataset.pmid, cb.dataset.gid);
+  });
+  el.topics.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button[data-topic]");
+    if (!b) return;
+    if (b.dataset.topic === "__clear") state.topics = {};
+    else state.topics[b.dataset.topic] = !state.topics[b.dataset.topic];
+    savePrefs(); render();
+  });
+
+  el.watchRow.addEventListener("click", function (ev) {
+    var del = ev.target.closest("[data-del]");
+    if (del) {
+      ev.stopPropagation();
+      var did = del.dataset.del;
+      store.watch = store.watch.filter(function (w) { return w.id !== did; });
+      saveWatch();
+      delete state.cache["watch:" + did];
+      state.view = { type: "feed" };
+      load();
+      return;
+    }
+    if (ev.target.closest("[data-watch-add]")) {
+      el.watchForm.hidden = !el.watchForm.hidden;
+      if (!el.watchForm.hidden) { openJournalPanel(false); renderSuggest(); el.wfName.focus(); }
+      return;
+    }
+    if (ev.target.closest("[data-hideread]")) {
+      state.hideRead = !state.hideRead;
+      state.readKeep = {};
+      savePrefs(); render();
+      return;
+    }
+    var v = ev.target.closest("button[data-view]");
+    if (!v) return;
+    state.view = v.dataset.view === "watch" ? { type: "watch", id: v.dataset.id } : { type: v.dataset.view };
+    el.watchForm.hidden = true;
+    openJournalPanel(false);
+    load();
+  });
+
+  function addWatch() {
+    var name = el.wfName.value.trim();
+    var query = el.wfQuery.value.trim();
+    if (!query) { el.wfQuery.focus(); return; }
+    if (!name) name = query.slice(0, 28);
+    var id = "w" + Date.now().toString(36);
+    store.watch.push({ id: id, name: name, query: query });
+    saveWatch();
+    el.wfName.value = ""; el.wfQuery.value = "";
+    el.watchForm.hidden = true;
+    state.view = { type: "watch", id: id };
+    load();
+  }
+  function renderSuggest() {
+    var have = {};
+    store.watch.forEach(function (w) { have[w.query] = 1; });
+    var items = WATCH_SUGGEST.filter(function (x) { return !have[x.query]; });
+    el.wfSuggest.innerHTML = items.length
+      ? '<span class="row-label">Hazır</span>' + items.map(function (x) {
+          return '<button type="button" class="chip ghost" data-sug="' + esc(x.name) + '" title="' + esc(x.query) + '">+ ' + esc(x.name) + "</button>";
+        }).join("")
+      : "";
+  }
+  el.wfSuggest.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-sug]");
+    if (!b) return;
+    var x = WATCH_SUGGEST.filter(function (y) { return y.name === b.dataset.sug; })[0];
+    if (!x) return;
+    el.wfName.value = x.name;
+    el.wfQuery.value = x.query;
+    addWatch();
+  });
+  el.wfAdd.addEventListener("click", addWatch);
+  el.wfCancel.addEventListener("click", function () { el.watchForm.hidden = true; });
+  [el.wfName, el.wfQuery].forEach(function (input) {
+    input.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); addWatch(); }
+      if (ev.key === "Escape") el.watchForm.hidden = true;
+    });
+  });
+
+  el.feed.addEventListener("click", function (ev) {
+    var gw = ev.target.closest("[data-goto-watch]");
+    if (gw) {
+      state.view = { type: "watch", id: gw.dataset.gotoWatch };
+      openJournalPanel(false); load(); window.scrollTo(0, 0);
+      return;
+    }
+    if (ev.target.closest("[data-lit-more]")) { litMore(); return; }
+    var nb = ev.target.closest("[data-note]");
+    if (nb) {
+      var np = nb.closest("[data-pmid]").dataset.pmid;
+      var act = nb.dataset.note;
+      if (act === "open") { state.noteOpen[np] = 1; refreshNote(np, true); return; }
+      if (act === "save") {
+        var ta = nb.closest("[data-pmid]").querySelector("textarea[data-note-input]");
+        setNote(np, ta ? ta.value : "");
+      }
+      if (act === "delete") setNote(np, "");
+      closeNote(np);
+      refreshNote(np);
+      return;
+    }
+    var b = ev.target.closest("button[data-act]");
+    if (b) {
+      var pmid = b.closest("[data-pmid]").dataset.pmid;
+      if (b.dataset.act === "similar" || b.dataset.act === "citedin") { litSimilar(pmid, b.dataset.act); return; }
+      if (b.dataset.act === "save") toggleSave(pmid);
+      else if (b.dataset.act === "note") {
+        if (state.noteOpen[pmid]) closeNote(pmid); else state.noteOpen[pmid] = 1;
+        refreshNote(pmid, !!state.noteOpen[pmid]);
+      }
+      else setRead(pmid, !store.read[pmid]);
+      return;
+    }
+    var link = ev.target.closest(".title a, .links a");
+    if (link) {
+      var node = link.closest("[data-pmid]");
+      if (node && !store.read[node.dataset.pmid]) setRead(node.dataset.pmid, true, true);
+    }
+  });
+  el.feed.addEventListener("keydown", function (ev) {
+    var ta = ev.target.closest && ev.target.closest("textarea[data-note-input]");
+    if (!ta) return;
+    var pmid = ta.closest("[data-pmid]").dataset.pmid;
+    if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) {
+      ev.preventDefault();
+      setNote(pmid, ta.value); closeNote(pmid); refreshNote(pmid);
+    } else if (ev.key === "Escape") {
+      ev.preventDefault();
+      closeNote(pmid); refreshNote(pmid);
+    }
+  });
+  // yazılan taslak, akış yeniden çizilirse kaybolmasın
+  el.feed.addEventListener("input", function (ev) {
+    var ta = ev.target.closest && ev.target.closest("textarea[data-note-input]");
+    if (!ta) return;
+    state.noteDraft[ta.closest("[data-pmid]").dataset.pmid] = ta.value;
+  });
+  // özet açılınca okundu say (toggle olayı yukarı kabarmaz, yakalama aşamasında dinliyoruz)
+  el.feed.addEventListener("toggle", function (ev) {
+    if (ev.target.classList.contains("weak-sec")) { state.weakOpen = ev.target.open; savePrefs(); return; }
+    if (!ev.target.open || !ev.target.classList.contains("abs")) return;
+    var node = ev.target.closest("[data-pmid]");
+    if (node && !store.read[node.dataset.pmid]) setRead(node.dataset.pmid, true, true);
+  }, true);
+
+  var qTimer = null;
+  el.q.addEventListener("input", function () {
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function () { state.q = el.q.value; render(); }, 160);
+  });
+  el.refresh.addEventListener("click", function () {
+    if (state.loading) return;
+    if (state.view.type === "lit") { if (state.lit.res && !state.lit.similar) litSearch(true); return; }
+    load(true);
+  });
+
+  function buildWindowSeg() {
+    el.windowSeg.innerHTML = WINDOWS.map(function (w) {
+      return '<button type="button" data-days="' + w.d + '" aria-pressed="' + (state.days === w.d) + '">' + w.label + "</button>";
+    }).join("");
+  }
+
+  /* ---------- başlangıç ---------- */
+  loadStore();
+  loadLit();
+  if (!readLS("ntg.helpSeen", 0)) el.helpPanel.hidden = false;
+  applyTheme();
+  buildWindowSeg();
+  renderChrome();
+  renderSkeleton();
+  renderTopics();
+  load();
+})();
+</script>
+</body>
+</html>

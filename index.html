@@ -389,32 +389,6 @@
   .quick-time-btn:active { opacity: 0.6; }
 
   /* Ekran süresi — sadece kayıt, hedef/renk/trend yok */
-  .screen-value {
-    font-size: 14px;
-    color: var(--text);
-    cursor: pointer;
-    text-decoration: underline dotted var(--text-faint);
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
-  .screen-edit { display: flex; align-items: center; gap: 4px; }
-  .screen-input {
-    width: 44px;
-    min-height: 32px;
-    border: 0.5px solid var(--border-strong);
-    border-radius: 6px;
-    background: var(--bg);
-    color: var(--text);
-    font-size: 16px;  /* 16'nın altı iOS'ta odaklanınca otomatik yakınlaştırma tetikler */
-    font-family: 'DM Sans', sans-serif;
-    padding: 4px 2px;
-    text-align: center;
-    -moz-appearance: textfield;
-  }
-  .screen-input::-webkit-outer-spin-button,
-  .screen-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  .screen-unit { font-size: 11px; color: var(--text-faint); }
-
   /* Eşik aşıldığında: alarm değil sinyal — bilgi kalır, suçlama gider */
   .grooming-time-overdue { color: var(--amber); }
   .grooming-next { color: var(--amber); opacity: 0.7; }
@@ -451,6 +425,29 @@
 
   [hidden] { display: none !important; }
 
+  /* Üst gezinme — aşağı kaydırmadan erişim */
+  .topnav { display: flex; gap: 4px; flex-wrap: wrap; margin: 0 0 1.5rem; }
+  .nav-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 7px 12px;
+    border-radius: 100px;
+    border: 0.5px solid var(--border-strong);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { background: var(--bg); }
+  .nav-btn.on { background: var(--green-bg); color: var(--green); border-color: transparent; font-weight: 500; }
+  .app-version { font-size: 9px; color: var(--text-faint); text-align: center; margin-top: 1rem; display: none; }
+  body.editing .app-version { display: block; }
+
   /* Spor */
   .ex-card {
     background: var(--surface);
@@ -459,7 +456,16 @@
     padding: 14px 16px;
     margin-bottom: 6px;
   }
-  .ex-head { display: flex; align-items: center; gap: 10px; }
+  .ex-group-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 14px 0 8px;
+  }
+  .ex-group-label:first-child { margin-top: 0; }
+  .ex-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .ex-name { flex: 1; min-width: 0; font-size: 15px; color: var(--text); overflow-wrap: anywhere; }
   .ex-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; font-weight: 300; }
   .ex-up { color: var(--green); margin-left: 6px; }
@@ -491,26 +497,6 @@
   .entry-actions { display: flex; gap: 6px; margin-top: 8px; }
 
   /* Edit mode */
-  .edit-toggle-wrap {
-    display: flex;
-    justify-content: center;
-    gap: 4px;
-    margin-top: 2rem;
-  }
-  .edit-toggle {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    background: transparent;
-    border: none;
-    color: var(--text-faint);
-    cursor: pointer;
-    padding: 8px 16px;
-    transition: color 0.15s;
-  }
-  .edit-toggle:hover { color: var(--text-muted); }
-  body.editing .edit-toggle { color: var(--text); }
 
   body.editing .habit-btn,
   body.editing .check-circle { display: none; }
@@ -578,6 +564,13 @@
 
 <div class="page">
 
+<nav class="topnav">
+  <button class="nav-btn" id="navPanel" onclick="setView('panel')">Panel</button>
+  <button class="nav-btn" id="navSpor" onclick="setView('spor')">Spor</button>
+  <a class="nav-btn" href="gundem.html">Gündem</a>
+  <button class="nav-btn" id="editToggle" onclick="toggleEditMode()">Düzenle</button>
+</nav>
+
 <div id="panelView">
 
   <div class="section">
@@ -598,11 +591,6 @@
   </div>
 
   <div class="section">
-    <div class="section-label">Ekran Süresi</div>
-    <div id="screenContainer"></div>
-  </div>
-
-  <div class="section">
     <div class="section-label">Yapmak İstediklerim</div>
     <div id="tasksContainer"></div>
   </div>
@@ -610,16 +598,17 @@
 </div><!-- /panelView -->
 
 <div id="sporView" hidden>
+  <div class="section" id="programSection" hidden>
+    <div class="section-label">Program</div>
+    <div id="programContainer"></div>
+  </div>
   <div class="section">
-    <div class="section-label">Spor</div>
+    <div class="section-label">Hareketler</div>
     <div id="workoutContainer"></div>
   </div>
 </div>
 
-  <div class="edit-toggle-wrap">
-    <button class="edit-toggle" id="editToggle" onclick="toggleEditMode()">Düzenle</button>
-    <button class="edit-toggle" id="viewToggle" onclick="toggleView()">Spor</button>
-  </div>
+  <div class="app-version" id="appVersion"></div>
 
 </div>
 
@@ -677,6 +666,23 @@ const DEFAULT_EXERCISES = [
   { id: 'row',      name: 'Barbell Row' },
 ];
 const SET_COUNT = 4;
+const APP_VERSION = '2026-10-14';
+const EX_GROUPS = [
+  { id: 'itme',  name: 'İtme' },
+  { id: 'cekme', name: 'Çekme' },
+  { id: 'bacak', name: 'Bacak' },
+  { id: 'diger', name: 'Diğer' },
+];
+
+/* Hareket adindan grup tahmini. SIRA ONEMLI: "leg curl" icinde "curl" gectigi
+   icin bacak kontrolu once gelmeli, yoksa cekmeye dusere. */
+function guessGroup(name) {
+  const t = (name || '').toLocaleLowerCase('tr');
+  if (/bulgarian|split squat|squat|leg curl|leg ext|leg press|lunge|hamstring|quad|calf|baldır|bacak|kalça|hip thrust|glute|deadlift|rdl/.test(t)) return 'bacak';
+  if (/pulldown|lat |lat$|row|face pull|biceps|curl|chin|pull-?up|barfiks|shrug|çekme|arka omuz|rear delt/.test(t)) return 'cekme';
+  if (/press|bench|lateral|raise|triceps|trice|dip|fly|push|shoulder|omuz|itme|göğüs|chest/.test(t)) return 'itme';
+  return 'diger';
+}   // iki cihazin ayni yapiyi calistirdigini dogrulamak icin
 
 let HABITS = [];
 let TASKS = [];
@@ -802,7 +808,20 @@ function loadLists() {
   GROOMING_LIST = (Array.isArray(s.groomingList) ? s.groomingList : DEFAULT_GROOMING.map(g => ({ ...g })))
     .map(g => ({ warnAfterHours: 48, ...g }));
   EXERCISE_LIST = Array.isArray(s.exerciseList) ? s.exerciseList : DEFAULT_EXERCISES.map(e => ({ ...e }));
-  if (!Array.isArray(s.habitList) || !Array.isArray(s.taskList) ||
+
+  // Tek seferlik siniflandirma: alan yoksa doldur. Elle degistirilmis olanlara dokunmaz.
+  let patched = false;
+  EXERCISE_LIST.forEach(ex => {
+    if (!ex.group) { ex.group = guessGroup(ex.name); ex.mod = Date.now(); patched = true; }
+  });
+  // Haftagunu adiyla baslayan bakim sayaclari aslinda spor programi -> Spor sekmesine
+  GROOMING_LIST.forEach(g => {
+    if (!g.where) {
+      g.where = /^\s*(Pazartesi|Salı|Çarşamba|Perşembe|Cuma|Cumartesi|Pazar)\s*[+&]/i.test(g.name || '') ? 'spor' : 'bakim';
+      g.mod = Date.now(); patched = true;
+    }
+  });
+  if (patched || !Array.isArray(s.habitList) || !Array.isArray(s.taskList) ||
       !Array.isArray(s.groomingList) || !Array.isArray(s.exerciseList)) saveLists();
 }
 
@@ -818,10 +837,12 @@ function saveLists() {
 function toggleEditMode() {
   editMode = !editMode;
   document.body.classList.toggle('editing', editMode);
-  document.getElementById('editToggle').textContent = editMode ? 'Bitti' : 'Düzenle';
+  const et = document.getElementById('editToggle');
+  if (et) { et.textContent = editMode ? 'Bitti' : 'Düzenle'; et.classList.toggle('on', editMode); }
   renderHabits();
   renderGrooming();
   renderTasks();
+  renderWorkout();
 }
 
 function startAddHabit() {
@@ -1097,11 +1118,11 @@ function deleteGrooming(id) {
   renderGrooming();
 }
 
-function renderGrooming() {
+function renderGroomingInto(container, items, adderId) {
+  if (!container) return;
   const s = load();
-  const container = document.getElementById('groomingContainer');
   container.innerHTML = '';
-  GROOMING_LIST.forEach(g => {
+  items.forEach(g => {
     const raw = s.grooming && s.grooming[g.id];
     const ts = gv(raw);
     const subText = ts ? groomingTimeLabel(ts, isDayOnly(raw)) : '—';
@@ -1127,15 +1148,34 @@ function renderGrooming() {
         ${warnConfig}
       </div>
       <button class="shower-btn${pop ? ' pressed' : ''}" onclick="logGrooming('${g.id}')">${escapeHtml(g.btnText)}</button>
+      <button class="delete-btn" onclick="moveGrooming('${g.id}')" style="border-color:var(--border-strong);color:var(--text-muted)">${g.where === 'spor' ? '→ Bakım' : '→ Spor'}</button>
       <button class="delete-btn" onclick="deleteGrooming('${g.id}')">Sil</button>
     `;
     container.appendChild(card);
   });
-  const adder = document.createElement('div');
-  adder.className = 'adder-card';
-  adder.id = 'groomingAdder';
-  adder.innerHTML = '<button class="adder-btn" onclick="startAddGrooming()">+ Yeni sayaç</button>';
-  container.appendChild(adder);
+  if (adderId) {
+    const adder = document.createElement('div');
+    adder.className = 'adder-card';
+    adder.id = adderId;
+    adder.innerHTML = '<button class="adder-btn" onclick="startAddGrooming()">+ Yeni sayaç</button>';
+    container.appendChild(adder);
+  }
+}
+
+function renderGrooming() {
+  renderGroomingInto(document.getElementById('groomingContainer'),
+                     GROOMING_LIST.filter(g => g.where !== 'spor'), 'groomingAdder');
+}
+
+/* Bolum degistir: ayni sayac Bakim ile Spor arasinda tasinir, verisi korunur */
+function moveGrooming(id) {
+  const g = GROOMING_LIST.find(x => x.id === id);
+  if (!g) return;
+  g.where = (g.where === 'spor') ? 'bakim' : 'spor';
+  g.mod = Date.now();
+  saveLists();
+  renderGrooming();
+  renderWorkout();
 }
 
 function setWater(count) {
@@ -1171,74 +1211,6 @@ function renderWater() {
   html += `<div class="cup cup-add" onclick="addWater()">+</div>`;
   if (count) html += `<span class="water-count">${count} bardak</span>`;
   container.innerHTML = html;
-}
-
-function screenLabel(mins) {
-  if (!mins) return '—';
-  const h = Math.floor(mins / 60), m = mins % 60;
-  if (h && m) return h + ' sa ' + m + ' dk';
-  if (h) return h + ' sa';
-  return m + ' dk';
-}
-
-// Kaydet, notlandırma: hedef yok, renk yok, trend yok
-function renderScreen() {
-  const s = load();
-  const container = document.getElementById('screenContainer');
-  container.innerHTML = '';
-  [['Bugün', 0], ['Dün', 1]].forEach(([label, off]) => {
-    const k = dayKey(off);
-    const mins = gv(s.screen && s.screen[k]);
-    const card = document.createElement('div');
-    card.className = 'shower-card';
-    card.style.marginBottom = '6px';
-    card.innerHTML = `
-      <div class="shower-info"><div class="shower-title">${label}</div></div>
-      <div class="screen-value" id="screen-val-${k}" onclick="editScreen('${k}')">${screenLabel(mins)}</div>
-    `;
-    container.appendChild(card);
-  });
-}
-
-function editScreen(k) {
-  const el = document.getElementById('screen-val-' + k);
-  if (!el) return;
-  const s = load();
-  const mins = gv(s.screen && s.screen[k]) || 0;
-  const hVal = Math.floor(mins / 60) || '';
-  const mVal = mins % 60 || '';
-  el.innerHTML = `<div class="screen-edit" onclick="event.stopPropagation()">
-      <input type="number" inputmode="numeric" min="0" max="24" id="scr-h-${k}" class="screen-input" placeholder="0" value="${hVal}" />
-      <span class="screen-unit">sa</span>
-      <input type="number" inputmode="numeric" min="0" max="59" id="scr-m-${k}" class="screen-input" placeholder="0" value="${mVal}" />
-      <span class="screen-unit">dk</span>
-      <button class="quick-time-btn" onclick="saveScreen('${k}')">✓</button>
-      <button class="quick-time-btn" onclick="renderScreen()" style="opacity:0.5">✕</button>
-    </div>`;
-  const hEl = document.getElementById('scr-h-' + k);
-  const mEl = document.getElementById('scr-m-' + k);
-  const onKey = (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); saveScreen(k); }
-    else if (e.key === 'Escape') { e.preventDefault(); renderScreen(); }
-  };
-  hEl.onkeydown = onKey;
-  mEl.onkeydown = onKey;
-  hEl.focus();
-  hEl.select();
-}
-
-function saveScreen(k) {
-  const hEl = document.getElementById('scr-h-' + k);
-  const mEl = document.getElementById('scr-m-' + k);
-  if (!hEl || !mEl) return;
-  const h = Math.max(0, parseInt(hEl.value) || 0);
-  const m = Math.max(0, parseInt(mEl.value) || 0);
-  const s = load();
-  if (!s.screen) s.screen = {};
-  // 0 da geçerli bir değer olarak yazılır (silmek yerine) — senkronda geri gelmesin diye
-  s.screen[k] = stamp(h * 60 + m);
-  save(s);
-  renderScreen();
 }
 
 function isTaskDone(id) {
@@ -1357,11 +1329,7 @@ function volChart(points) {
     '</svg>';
 }
 
-function renderWorkout() {
-  const container = document.getElementById('workoutContainer');
-  if (!container) return;
-  container.innerHTML = '';
-  EXERCISE_LIST.forEach(ex => {
+function exerciseCard(ex) {
     const hist = workoutSessions(ex.id);
     const last = hist[hist.length - 1];
     const prev = hist[hist.length - 2];
@@ -1376,18 +1344,51 @@ function renderWorkout() {
     const sub = last
       ? escapeHtml(setsSummary(last.sets)) + ' · ' + last.vol.toLocaleString('tr-TR') + ' kg'
       : 'Henüz kayıt yok';
-    const card = document.createElement('div');
-    card.className = 'ex-card';
-    card.innerHTML =
-      '<div class="ex-head">' +
-        '<div class="ex-name">' + escapeHtml(ex.name) + '</div>' +
-        '<button class="shower-btn" onclick="openEntry(\'' + ex.id + '\')">Gir</button>' +
-        '<button class="delete-btn" onclick="deleteExercise(\'' + ex.id + '\')">Sil</button>' +
-      '</div>' +
-      '<div class="ex-sub">' + sub + ' ' + delta + '</div>' +
-      volChart(hist.slice(-12)) +
-      '<div id="entry-' + ex.id + '"></div>';
-    container.appendChild(card);
+  const gName = (EX_GROUPS.find(g => g.id === (ex.group || 'diger')) || {}).name || 'Diğer';
+  const card = document.createElement('div');
+  card.className = 'ex-card';
+  card.innerHTML =
+    '<div class="ex-head">' +
+      '<div class="ex-name">' + escapeHtml(ex.name) + '</div>' +
+      '<button class="shower-btn" onclick="openEntry(\'' + ex.id + '\')">Gir</button>' +
+      '<button class="delete-btn" onclick="cycleGroup(\'' + ex.id + '\')" style="border-color:var(--border-strong);color:var(--text-muted)">' + gName + '</button>' +
+      '<button class="delete-btn" onclick="deleteExercise(\'' + ex.id + '\')">Sil</button>' +
+    '</div>' +
+    '<div class="ex-sub">' + sub + ' ' + delta + '</div>' +
+    volChart(hist.slice(-12)) +
+    '<div id="entry-' + ex.id + '"></div>';
+  return card;
+}
+
+/* Duzenle modunda gruba tikla -> sirayla degistir */
+function cycleGroup(id) {
+  const ex = EXERCISE_LIST.find(x => x.id === id);
+  if (!ex) return;
+  const ids = EX_GROUPS.map(g => g.id);
+  ex.group = ids[(ids.indexOf(ex.group || 'diger') + 1) % ids.length];
+  ex.mod = Date.now();
+  saveLists();
+  renderWorkout();
+}
+
+function renderWorkout() {
+  // Program sayaclari (haftalik gunler) en ustte
+  const prog = GROOMING_LIST.filter(g => g.where === 'spor');
+  const progSec = document.getElementById('programSection');
+  if (progSec) progSec.hidden = (prog.length === 0);
+  renderGroomingInto(document.getElementById('programContainer'), prog, null);
+
+  const container = document.getElementById('workoutContainer');
+  if (!container) return;
+  container.innerHTML = '';
+  EX_GROUPS.forEach(grp => {
+    const items = EXERCISE_LIST.filter(ex => (ex.group || 'diger') === grp.id);
+    if (!items.length) return;
+    const head = document.createElement('div');
+    head.className = 'ex-group-label';
+    head.textContent = grp.name + '  ·  ' + items.length;
+    container.appendChild(head);
+    items.forEach(ex => container.appendChild(exerciseCard(ex)));
   });
   const adder = document.createElement('div');
   adder.className = 'adder-card';
@@ -1492,7 +1493,7 @@ function confirmAddExercise() {
   const val = input.value.trim();
   if (!val) { renderWorkout(); return; }
   input.onblur = null;
-  EXERCISE_LIST.push({ id: 'e' + Date.now() + Math.floor(Math.random() * 1000), name: val, mod: Date.now() });
+  EXERCISE_LIST.push({ id: 'e' + Date.now() + Math.floor(Math.random() * 1000), name: val, group: guessGroup(val), mod: Date.now() });
   saveLists();
   renderWorkout();
 }
@@ -1511,15 +1512,20 @@ function deleteExercise(id) {
 function applyView() {
   const pv = document.getElementById('panelView');
   const sv = document.getElementById('sporView');
-  const btn = document.getElementById('viewToggle');
   if (!pv || !sv) return;
   pv.hidden = (currentView !== 'panel');
   sv.hidden = (currentView !== 'spor');
-  if (btn) btn.textContent = (currentView === 'panel') ? 'Spor' : 'Panel';
+  const np = document.getElementById('navPanel'), ns = document.getElementById('navSpor');
+  if (np) np.classList.toggle('on', currentView === 'panel');
+  if (ns) ns.classList.toggle('on', currentView === 'spor');
+  const et = document.getElementById('editToggle');
+  if (et) et.classList.toggle('on', editMode);
+  const av = document.getElementById('appVersion');
+  if (av) av.textContent = 'sürüm ' + APP_VERSION;
 }
 
-function toggleView() {
-  currentView = (currentView === 'panel') ? 'spor' : 'panel';
+function setView(v) {
+  currentView = v;
   applyView();
   window.scrollTo(0, 0);
 }
@@ -1538,7 +1544,6 @@ function renderAll() {
   renderHabits();
   renderGrooming();
   renderWater();
-  renderScreen();
   renderTasks();
   renderWorkout();
   applyView();
