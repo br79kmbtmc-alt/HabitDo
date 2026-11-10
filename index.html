@@ -445,6 +445,8 @@
   }
   .nav-btn:hover { background: var(--bg); }
   .nav-btn.on { background: var(--green-bg); color: var(--green); border-color: transparent; font-weight: 500; }
+  /* Alt kopya: hangi uctaysan oradakini kullan, kaydirmaya gerek kalmasin */
+  .bottomnav { margin: 2rem 0 0; }
   .app-version { font-size: 9px; color: var(--text-faint); text-align: center; margin-top: 1rem; display: none; }
   body.editing .app-version { display: block; }
 
@@ -566,13 +568,7 @@
 
 <div class="page">
 
-<nav class="topnav">
-  <button class="nav-btn" id="navPanel" onclick="setView('panel')">Panel</button>
-  <button class="nav-btn" id="navSpor" onclick="setView('spor')">Spor</button>
-  <button class="nav-btn" id="navTakip" onclick="setView('takip')">Takip</button>
-  <a class="nav-btn" href="gundem.html">Gündem</a>
-  <button class="nav-btn" id="editToggle" onclick="toggleEditMode()">Düzenle</button>
-</nav>
+<nav class="topnav" id="navTop"></nav>
 
 <div id="panelView">
 
@@ -617,6 +613,8 @@
     <div id="workoutContainer"></div>
   </div>
 </div>
+
+  <nav class="topnav bottomnav" id="navBottom"></nav>
 
   <div class="app-version" id="appVersion"></div>
 
@@ -873,8 +871,7 @@ function saveLists() {
 function toggleEditMode() {
   editMode = !editMode;
   document.body.classList.toggle('editing', editMode);
-  const et = document.getElementById('editToggle');
-  if (et) { et.textContent = editMode ? 'Bitti' : 'Düzenle'; et.classList.toggle('on', editMode); }
+  applyView();   // iki gezinme kopyasini da gunceller
   renderHabits();
   renderGrooming();
   renderTasks();
@@ -1721,18 +1718,38 @@ function renderFollow() {
   }
 }
 
-const VIEWS = { panel: ['panelView','navPanel'], spor: ['sporView','navSpor'], takip: ['takipView','navTakip'] };
+const VIEWS = { panel: 'panelView', spor: 'sporView', takip: 'takipView' };
+
+/* Gezinme ustte ve altta AYNI kaynaktan uretilir — iki kopya hic ayrisamaz.
+   Aktiflik id ile degil data- ile izlenir, cunku id'ler tekil olmali. */
+function navHTML() {
+  return '<button class="nav-btn" data-view="panel" onclick="setView(\'panel\')">Panel</button>' +
+         '<button class="nav-btn" data-view="spor" onclick="setView(\'spor\')">Spor</button>' +
+         '<button class="nav-btn" data-view="takip" onclick="setView(\'takip\')">Takip</button>' +
+         '<a class="nav-btn" href="gundem.html">Gündem</a>' +
+         '<button class="nav-btn" data-edit="1" onclick="toggleEditMode()">Düzenle</button>';
+}
+
+function renderNav() {
+  ['navTop', 'navBottom'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && !el.children.length) el.innerHTML = navHTML();
+  });
+}
 
 function applyView() {
+  renderNav();
   Object.keys(VIEWS).forEach(v => {
-    const [viewId, btnId] = VIEWS[v];
-    const el = document.getElementById(viewId);
+    const el = document.getElementById(VIEWS[v]);
     if (el) el.hidden = (currentView !== v);
-    const b = document.getElementById(btnId);
-    if (b) b.classList.toggle('on', currentView === v);
   });
-  const et = document.getElementById('editToggle');
-  if (et) et.classList.toggle('on', editMode);
+  document.querySelectorAll('.nav-btn[data-view]').forEach(b => {
+    b.classList.toggle('on', b.getAttribute('data-view') === currentView);
+  });
+  document.querySelectorAll('.nav-btn[data-edit]').forEach(b => {
+    b.textContent = editMode ? 'Bitti' : 'Düzenle';
+    b.classList.toggle('on', editMode);
+  });
   const av = document.getElementById('appVersion');
   if (av) av.textContent = 'sürüm ' + APP_VERSION;
 }
