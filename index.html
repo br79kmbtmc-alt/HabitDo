@@ -676,7 +676,7 @@ const DEFAULT_EXERCISES = [
   { id: 'row',      name: 'Barbell Row' },
 ];
 const SET_COUNT = 4;
-const APP_VERSION = '2026-10-15';
+const APP_VERSION = '2026-11-10';
 /* Erteleme SADECE gun bazli — saat/dakika yok, takip icin anlamsiz */
 const SNOOZE = [[1,'1 gün'],[3,'3 gün'],[7,'1 hafta'],[14,'2 hafta'],[30,'1 ay'],[90,'3 ay']];
 const FOLLOW_HORIZON = 14;   // bu kadar gun otesi "Ileride" icinde katli durur
@@ -717,6 +717,23 @@ let syncPushTimer = null;
 // bayat bir ekrandan yapılan dokunuş karşı cihazın kaydını ezebiliyordu.
 let lastSyncAt = 0;
 const SYNC_POLL_MS = 5 * 60 * 1000;
+const FETCH_TIMEOUT_MS = 12000;
+let syncFails = 0;     // ust uste basarisizlik -> giderek seyrelen yeniden deneme
+let nextTryAt = 0;
+
+/* Yerel kayit HER ZAMAN once ve kosulsuz yapilir; ag yalnizca sonradan gelir.
+   "bekliyor" bayragi, gonderilmemis degisiklik oldugunu hatirlar. */
+function isOffline() { return navigator.onLine === false; }
+function markDirty()  { try { localStorage.setItem('panel_dirty', '1'); } catch(e) {} }
+function clearDirty() { try { localStorage.removeItem('panel_dirty'); } catch(e) {} }
+function isDirty()    { try { return localStorage.getItem('panel_dirty') === '1'; } catch(e) { return false; } }
+
+/* Ag hatasi bir ariza DEGIL: veri yerelde saglam, sadece beklemede */
+function isNetworkError(e) {
+  if (!e) return false;
+  if (e.name === 'AbortError') return true;
+  return /failed to fetch|networkerror|load failed|aborted|zaman aşımı/i.test(e.message || '');
+}
 
 function pad(n) { return String(n).padStart(2, '0'); }
 
@@ -785,6 +802,7 @@ function load() {
 function save(s) {
   s._lastModified = Date.now();
   try { localStorage.setItem('panel_v2', JSON.stringify(s)); } catch(e) {}
+  markDirty();
   syncPush();
 }
 
@@ -1752,6 +1770,10 @@ function setSyncStatus(state, detail) {
   el.style.display = 'flex';
   if (state === 'off') {
     el.innerHTML = '<button class="sync-btn" onclick="promptGistToken()">Senkronu kur</button>';
+  } else if (state === 'offline') {
+    // Kirmizi DEGIL: hata yok, kayit yerelde duruyor
+    el.innerHTML = '<span class="sync-dot"></span><span>' +
+      (isDirty() ? 'Çevrimdışı · bekliyor' : 'Çevrimdışı') + '</span>';
   } else if (state === 'err') {
     const d = detail ? ` <span style="color:var(--text-faint);font-size:9px;">(${escapeHtml(String(detail))})</span>` : '';
     el.innerHTML = '<span class="sync-dot err"></span><button class="sync-btn" onclick="gistConnect()">Tekrar dene</button>' + d;
@@ -1779,8 +1801,25 @@ function stableStr(v) {
 
 function syncFailed(e) {
   // Token temizlendiyse "Senkronu kur"a düş ki yeni token girilebilsin
-  if (!gistToken()) setSyncStatus('off');
-  else setSyncStatus('err', (e && e.message) || 'hata');
+  if (!gistToken()) { setSyncStatus('off'); return; }
+  if (isOffline() || isNetworkError(e)) { setSyncStatus('offline'); return; }
+  setSyncStatus('err', (e && e.message) || 'hata');
+}
+
+/* Tek senkron kapisi: cevrimdisi ve geri-cekilme kontrolleri burada toplanir.
+   force = kullanicinin kendi istegi veya baglanti donusu (geri cekilmeyi atlar) */
+function runSync(force) {
+  if (!gistToken()) return;
+  if (isOffline()) { setSyncStatus('offline'); return; }
+  if (!force && Date.now() < nextTryAt) { setSyncStatus(isDirty() ? 'offline' : 'ok'); return; }
+  setSyncStatus('syncing');
+  gistSync()
+    .then(() => { syncFails = 0; nextTryAt = 0; clearDirty(); setSyncStatus('ok'); })
+    .catch(e => {
+      syncFails++;
+      nextTryAt = Date.now() + Math.min(30000 * Math.pow(2, syncFails - 1), 600000);
+      syncFailed(e);
+    });
 }
 
 function promptGistToken() {
@@ -1807,19 +1846,27 @@ function promptGistToken() {
 
 function gistConnect() {
   if (!gistToken()) { promptGistToken(); return; }
-  setSyncStatus('syncing');
-  gistSync().then(() => setSyncStatus('ok')).catch(syncFailed);
+  syncFails = 0; nextTryAt = 0;
+  runSync(true);
 }
 
 async function gistApi(method, path, body) {
-  return fetch('https://api.github.com' + path, {
-    method,
-    headers: Object.assign(
-      { 'Authorization': 'token ' + gistToken(), 'Accept': 'application/vnd.github+json' },
-      body ? { 'Content-Type': 'application/json' } : {}
-    ),
-    body: body ? JSON.stringify(body) : undefined
-  });
+  // Zaman asimi olmadan mobil sebekede istek sonsuza kadar asili kalabiliyordu
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+  try {
+    return await fetch('https://api.github.com' + path, {
+      method,
+      headers: Object.assign(
+        { 'Authorization': 'token ' + gistToken(), 'Accept': 'application/vnd.github+json' },
+        body ? { 'Content-Type': 'application/json' } : {}
+      ),
+      body: body ? JSON.stringify(body) : undefined,
+      signal: ctrl.signal
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function gistFindOrCreate() {
@@ -1905,7 +1952,15 @@ async function gistSync() {
   const gist = await getResp.json();
   let remote = {};
   const file = gist.files && gist.files[SYNC_FILE];
-  if (file && file.content) { try { remote = JSON.parse(file.content); } catch(e) { remote = {}; } }
+  // Kesik/bozuk uzak icerigi BOS sanma: oyle sayarsak asagidaki PATCH karsi
+  // cihazin verisini yerelle ezer. Okuyamiyorsak hic yazmayiz.
+  if (file) {
+    if (file.truncated) throw new Error('uzak dosya çok büyük');
+    if (file.content) {
+      try { remote = JSON.parse(file.content); }
+      catch (e) { throw new Error('uzak veri okunamadı'); }
+    }
+  }
   const local = load();
   const merged = mergeState(local, remote);
   merged._lastModified = Date.now();
@@ -1926,10 +1981,10 @@ async function gistSync() {
 function syncPush() {
   if (!gistToken()) return;
   clearTimeout(syncPushTimer);
+  // Cevrimdisiyken hic denemiyoruz: kayit zaten yerelde, baglanti donunce gonderilir
+  if (isOffline()) { setSyncStatus('offline'); return; }
   setSyncStatus('syncing');
-  syncPushTimer = setTimeout(() => {
-    gistSync().then(() => setSyncStatus('ok')).catch(syncFailed);
-  }, 1500);
+  syncPushTimer = setTimeout(() => runSync(), 1500);
 }
 
 function init() {
@@ -1946,11 +2001,12 @@ function init() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
     safeRenderAll();
-    if (gistToken()) {
-      setSyncStatus('syncing');
-      gistSync().then(() => setSyncStatus('ok')).catch(syncFailed);
-    }
+    if (gistToken()) runSync(true);
   });
+
+  // Baglanti donunce bekleyen degisiklikleri kendiliginden gonder
+  window.addEventListener('online',  () => { syncFails = 0; nextTryAt = 0; runSync(true); });
+  window.addEventListener('offline', () => setSyncStatus('offline'));
 
   // Girdi kapanınca ertelenmiş render'ı uygula
   document.addEventListener('focusout', () => {
@@ -1962,9 +2018,9 @@ function init() {
     if (!uiBusy()) renderGrooming();
     // Açık pencerede periyodik çekme: bayat ekrandan mutlak değer yazıp
     // karşı cihazın kaydını ezme penceresini 5 dakikayla sınırlar
-    if (gistToken() && !document.hidden && !uiBusy() && Date.now() - lastSyncAt > SYNC_POLL_MS) {
-      setSyncStatus('syncing');
-      gistSync().then(() => setSyncStatus('ok')).catch(syncFailed);
+    if (gistToken() && !document.hidden && !uiBusy() &&
+        (isDirty() || Date.now() - lastSyncAt > SYNC_POLL_MS)) {
+      runSync();
     }
   }, 60000);
 }
