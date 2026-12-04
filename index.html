@@ -387,6 +387,17 @@
     white-space: nowrap;
   }
   .quick-time-btn:active { opacity: 0.6; }
+  .capture-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .capture-card input {
+    width: 100%; border: none; outline: none; background: transparent;
+    font-family: 'DM Sans', sans-serif; font-size: 16px; color: var(--text);
+  }
+  .days-ago { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
 
   /* Ekran süresi — sadece kayıt, hedef/renk/trend yok */
   /* Eşik aşıldığında: alarm değil sinyal — bilgi kalır, suçlama gider */
@@ -570,36 +581,27 @@
 
 <nav class="topnav" id="navTop"></nav>
 
-<div id="panelView">
+<div id="simdiView">
 
   <div class="section">
-    <div class="section-label">Alışkanlıklar</div>
-    <div id="habitsContainer"></div>
+    <div id="captureBox"></div>
   </div>
 
+  <div class="section" id="nowSection" hidden>
+    <div class="section-label">Şimdi</div>
+    <div id="nowContainer"></div>
+  </div>
+
+</div><!-- /simdiView -->
+
+<div id="listeView" hidden>
+  <div class="section">
+    <div class="section-label">Hepsi</div>
+    <div id="itemsContainer"></div>
+  </div>
   <div class="section">
     <div class="section-label">Bakım</div>
     <div id="groomingContainer"></div>
-  </div>
-
-  <div class="section">
-    <div class="section-label">Su</div>
-    <div class="water-card">
-      <div id="waterCups" class="water-row"></div>
-    </div>
-  </div>
-
-  <div class="section">
-    <div class="section-label">Yapmak İstediklerim</div>
-    <div id="tasksContainer"></div>
-  </div>
-
-</div><!-- /panelView -->
-
-<div id="takipView" hidden>
-  <div class="section">
-    <div class="section-label">Takip</div>
-    <div id="followContainer"></div>
   </div>
 </div>
 
@@ -674,7 +676,7 @@ const DEFAULT_EXERCISES = [
   { id: 'row',      name: 'Barbell Row' },
 ];
 const SET_COUNT = 4;
-const APP_VERSION = '2026-11-10';
+const APP_VERSION = '2026-12-04';
 /* Erteleme SADECE gun bazli — saat/dakika yok, takip icin anlamsiz */
 const SNOOZE = [[1,'1 gün'],[3,'3 gün'],[7,'1 hafta'],[14,'2 hafta'],[30,'1 ay'],[90,'3 ay']];
 const FOLLOW_HORIZON = 14;   // bu kadar gun otesi "Ileride" icinde katli durur
@@ -699,10 +701,11 @@ let HABITS = [];
 let TASKS = [];
 let GROOMING_LIST = [];
 let EXERCISE_LIST = [];
-let FOLLOW_LIST = [];
+let ITEMS = [];
+const NOW_MAX = 5;   // Simdi ekraninda en fazla satir
 let followLaterOpen = false;
 let followClosedOpen = false;
-let currentView = 'panel';
+let currentView = 'simdi';
 let entryOpenFor = null;   // giriş formu açık olan hareketin id'si
 let entryDayOff = 0;       // 0 = bugün, 1 = dün
 let entryDraft = null;     // gün değiştirirken yazılanı taşır
@@ -783,6 +786,25 @@ function migrate() {
     });
     if (fixed) { try { localStorage.setItem('panel_v2', JSON.stringify(s)); } catch(e) {} }
   }
+  // Yapmak Istediklerim + Takip -> tek havuz (bir kez)
+  if (!Array.isArray(s.itemList)) {
+    const items = [], done = {};
+    (Array.isArray(s.taskList) ? s.taskList : []).forEach(t => {
+      if (!t || !t.id) return;
+      items.push({ id: t.id, title: t.text || t.title || '', touched: t.mod || Date.now(), mod: Date.now() });
+      if (s.tasks && s.tasks[t.id] !== undefined) done[t.id] = s.tasks[t.id];
+    });
+    (Array.isArray(s.followList) ? s.followList : []).forEach(f => {
+      if (!f || !f.id) return;
+      const o = { id: f.id, title: f.title || '', touched: f.mod || Date.now(), mod: Date.now() };
+      if (f.due) o.due = f.due;
+      items.push(o);
+      if (s.follow && s.follow[f.id] !== undefined) done[f.id] = s.follow[f.id];
+    });
+    s.itemList = items;
+    s.itemDone = Object.assign({}, done, s.itemDone || {});
+    try { localStorage.setItem('panel_v2', JSON.stringify(s)); } catch(e) {}
+  }
   // shower → grooming migration
   if (s.shower !== undefined) {
     if (!s.grooming) s.grooming = {};
@@ -836,11 +858,11 @@ function mergeStamped(a, b) {
 function loadLists() {
   const s = load();
   HABITS       = Array.isArray(s.habitList)    ? s.habitList    : DEFAULT_HABITS.map(h => ({ ...h }));
-  TASKS        = Array.isArray(s.taskList)     ? s.taskList     : DEFAULT_TASKS.map(t => ({ ...t }));
+  TASKS        = Array.isArray(s.taskList)     ? s.taskList     : [];
+  ITEMS        = Array.isArray(s.itemList)     ? s.itemList     : [];
   GROOMING_LIST = (Array.isArray(s.groomingList) ? s.groomingList : DEFAULT_GROOMING.map(g => ({ ...g })))
     .map(g => ({ warnAfterHours: 48, ...g }));
   EXERCISE_LIST = Array.isArray(s.exerciseList) ? s.exerciseList : DEFAULT_EXERCISES.map(e => ({ ...e }));
-  FOLLOW_LIST = Array.isArray(s.followList) ? s.followList : [];
 
   // Tek seferlik siniflandirma: alan yoksa doldur. Elle degistirilmis olanlara dokunmaz.
   let patched = false;
@@ -864,7 +886,7 @@ function saveLists() {
   s.taskList     = TASKS;
   s.groomingList = GROOMING_LIST;
   s.exerciseList = EXERCISE_LIST;
-  s.followList = FOLLOW_LIST;
+  s.itemList = ITEMS;
   save(s);
 }
 
@@ -872,144 +894,10 @@ function toggleEditMode() {
   editMode = !editMode;
   document.body.classList.toggle('editing', editMode);
   applyView();   // iki gezinme kopyasini da gunceller
-  renderHabits();
   renderGrooming();
-  renderTasks();
+  renderNow();
+  renderItems();
   renderWorkout();
-}
-
-function startAddHabit() {
-  const adder = document.getElementById('habitAdder');
-  adder.innerHTML = '<div class="adder-input-card"><input id="habitInput" placeholder="Alışkanlık adı..." /></div>';
-  const input = document.getElementById('habitInput');
-  input.focus();
-  input.onkeydown = (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); confirmAddHabit(); }
-    else if (e.key === 'Escape') { e.preventDefault(); renderHabits(); }
-  };
-  // Odak kaybında yazılanı SİLME, kaydet (iOS'ta klavyeyi kapatmak siliyordu)
-  input.onblur = () => {
-    if (document.getElementById('habitInput') === input) confirmAddHabit();
-  };
-}
-
-function confirmAddHabit() {
-  const input = document.getElementById('habitInput');
-  if (!input) return;
-  const val = input.value.trim();
-  if (!val) { renderHabits(); return; }
-  input.onblur = null;
-  HABITS.push({ id: 'h' + Date.now() + Math.floor(Math.random() * 1000), name: val, mod: Date.now() });
-  saveLists();
-  renderHabits();
-}
-
-function deleteHabit(id) {
-  const h = HABITS.find(x => x.id === id);
-  if (!h) return;
-  if (!confirm('"' + h.name + '" silinsin mi?')) return;
-  HABITS = HABITS.filter(x => x.id !== id);
-  recordDeletion(id);
-  saveLists();
-  renderHabits();
-}
-
-function startAddTask() {
-  const adder = document.getElementById('taskAdder');
-  adder.innerHTML = '<div class="adder-input-card"><input id="taskInput" placeholder="Ne yapmak istiyorsun?" /></div>';
-  const input = document.getElementById('taskInput');
-  input.focus();
-  input.onkeydown = (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); confirmAddTask(); }
-    else if (e.key === 'Escape') { e.preventDefault(); renderTasks(); }
-  };
-  input.onblur = () => {
-    if (document.getElementById('taskInput') === input) confirmAddTask();
-  };
-}
-
-function confirmAddTask() {
-  const input = document.getElementById('taskInput');
-  if (!input) return;
-  const val = input.value.trim();
-  if (!val) { renderTasks(); return; }
-  input.onblur = null;
-  TASKS.push({ id: 't' + Date.now() + Math.floor(Math.random() * 1000), text: val, mod: Date.now() });
-  saveLists();
-  renderTasks();
-}
-
-function deleteTask(id) {
-  const t = TASKS.find(x => x.id === id);
-  if (!t) return;
-  if (!confirm('"' + t.text + '" silinsin mi?')) return;
-  TASKS = TASKS.filter(x => x.id !== id);
-  recordDeletion(id);
-  saveLists();
-  renderTasks();
-}
-
-function isHabitDone(id) {
-  const s = load();
-  return !!gv(s.habits && s.habits[todayKey()] && s.habits[todayKey()][id]);
-}
-
-function toggleHabit(id) {
-  if (editMode) return;
-  const s = load();
-  if (!s.habits) s.habits = {};
-  if (!s.habits[todayKey()]) s.habits[todayKey()] = {};
-  const nowDone = !gv(s.habits[todayKey()][id]);
-  s.habits[todayKey()][id] = stamp(nowDone);
-  save(s);
-  justMarked = nowDone ? id : null;  // geri alma sessiz: "vazgeçtin" vurgusu olmasın
-  renderHabits();
-  justMarked = null;
-}
-
-function getStreak7(id) {
-  const s = load();
-  const dots = [];
-  for (let i = 6; i >= 0; i--) {
-    const k = dayKey(i);
-    const hit = !!gv(s.habits && s.habits[k] && s.habits[k][id]);
-    dots.push({ hit, today: i === 0 });
-  }
-  return dots;
-}
-
-function renderHabits() {
-  const container = document.getElementById('habitsContainer');
-  container.innerHTML = '';
-  HABITS.forEach(h => {
-    const done = isHabitDone(h.id);
-    const dots = getStreak7(h.id);
-    const hitCount = dots.filter(d => d.hit).length;
-
-    const pop = (h.id === justMarked);
-
-    const card = document.createElement('div');
-    card.className = 'habit-card';
-    card.innerHTML = `
-      <div class="habit-info">
-        <div class="habit-name">${escapeHtml(h.name)}</div>
-        <div class="streak-dots">
-          ${dots.map(d => `<div class="dot ${d.hit && d.today ? 'today-hit' : d.hit ? 'hit' : ''}${d.hit && d.today && pop ? ' pop' : ''}"></div>`).join('')}
-          ${hitCount ? `<span class="streak-count">bu hafta ${hitCount}</span>` : ''}
-        </div>
-      </div>
-      <button class="habit-btn ${done ? 'done' : ''}${pop ? ' pressed' : ''}" onclick="toggleHabit('${h.id}')">
-        ${done ? '✓ Yapıldı' : 'Yaptım'}
-      </button>
-      <button class="delete-btn" onclick="deleteHabit('${h.id}')">Sil</button>
-    `;
-    container.appendChild(card);
-  });
-  const adder = document.createElement('div');
-  adder.className = 'adder-card';
-  adder.id = 'habitAdder';
-  adder.innerHTML = '<button class="adder-btn" onclick="startAddHabit()">+ Yeni alışkanlık</button>';
-  container.appendChild(adder);
 }
 
 function logGrooming(id) {
@@ -1047,23 +935,36 @@ function groomingTimeLabel(rawTs, dayOnly) {
   return days + ' gün önce · ' + dateStr;
 }
 
-function tsToDatetimeLocal(ts) {
-  const d = new Date(ts);
-  return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) +
-         'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-}
-
 function editGroomingTime(id) {
   const el = document.getElementById('grooming-sub-' + id);
   if (!el) return;
-  const opts = [['Bugün', 0], ['Dün', 1], ['2 gün', 2], ['3 gün', 3]];
+  const opts = [['Bugün', 0], ['Dün', 1], ['3 gün', 3], ['1 hafta', 7], ['2 hafta', 14], ['1 ay', 30]];
   const btns = opts.map(([label, days]) =>
     `<button class="quick-time-btn" onclick="applyQuickTime('${id}',${days})">${label}</button>`
   ).join('');
   el.innerHTML = `<div class="quick-time-picker" onclick="event.stopPropagation()">${btns}
-    <button class="quick-time-btn" onclick="showCustomGroomingTime('${id}')">Özel</button>
-    <button class="quick-time-btn" onclick="renderGrooming()" style="opacity:0.5">✕</button>
-  </div>`;
+      <button class="quick-time-btn" onclick="renderGrooming()" style="opacity:0.5">✕</button>
+    </div>
+    <div class="days-ago" onclick="event.stopPropagation()">
+      <input type="number" inputmode="numeric" min="0" max="3650" class="set-input"
+             id="days-${id}" placeholder="—" />
+      <span class="set-unit">gün önce</span>
+      <button class="quick-time-btn" onclick="applyCustomDays('${id}')">✓</button>
+    </div>`;
+  const inp = document.getElementById('days-' + id);
+  if (inp) inp.onkeydown = (e) => {
+    if (e.key === 'Enter')      { e.preventDefault(); applyCustomDays(id); }
+    else if (e.key === 'Escape') { e.preventDefault(); renderGrooming(); }
+  };
+}
+
+/* Hazir araliklar disinda kalan her sey tek sayiyla girilir: "47 gün önce" */
+function applyCustomDays(id) {
+  const inp = document.getElementById('days-' + id);
+  if (!inp) return;
+  const v = parseInt(inp.value);
+  if (isNaN(v) || v < 0) { renderGrooming(); return; }
+  applyQuickTime(id, Math.min(v, 3650));
 }
 
 // Gün düzeyi seçim: o anki saat, N gün geriye kaydırılmış.
@@ -1076,34 +977,6 @@ function applyQuickTime(id, daysAgo) {
   const s = load();
   if (!s.grooming) s.grooming = {};
   s.grooming[id] = n === 0 ? stamp(d.getTime()) : stampDay(d.getTime());
-  save(s);
-  renderGrooming();
-}
-
-function showCustomGroomingTime(id) {
-  const el = document.getElementById('grooming-sub-' + id);
-  if (!el) return;
-  const s = load();
-  const ts = gv(s.grooming && s.grooming[id]);
-  el.innerHTML = `
-    <div style="display:flex;align-items:center;gap:6px;margin-top:4px;" onclick="event.stopPropagation()">
-      <input type="datetime-local" max="${tsToDatetimeLocal(Date.now())}" value="${ts ? tsToDatetimeLocal(ts) : ''}"
-        style="flex:1;border:0.5px solid var(--border-strong);border-radius:6px;
-               background:var(--bg);font-family:inherit;font-size:12px;
-               color:var(--text);padding:4px 6px;"
-        onchange="saveGroomingTime('${id}', this.value)" />
-      <button class="quick-time-btn" onclick="renderGrooming()">İptal</button>
-    </div>`;
-}
-
-function saveGroomingTime(id, val) {
-  if (!val) { renderGrooming(); return; }
-  let ts = new Date(val).getTime();
-  if (isNaN(ts)) { renderGrooming(); return; }
-  ts = Math.min(ts, Date.now());  // gelecekte bir şey yapmış olamazsın
-  const s = load();
-  if (!s.grooming) s.grooming = {};
-  s.grooming[id] = stamp(ts);
   save(s);
   renderGrooming();
 }
@@ -1151,11 +1024,7 @@ function deleteGrooming(id) {
   renderGrooming();
 }
 
-function renderGroomingInto(container, items, adderId) {
-  if (!container) return;
-  const s = load();
-  container.innerHTML = '';
-  items.forEach(g => {
+function groomingCard(g, s) {
     const raw = s.grooming && s.grooming[g.id];
     const ts = gv(raw);
     const subText = ts ? groomingTimeLabel(ts, isDayOnly(raw)) : '—';
@@ -1184,8 +1053,14 @@ function renderGroomingInto(container, items, adderId) {
       <button class="delete-btn" onclick="moveGrooming('${g.id}')" style="border-color:var(--border-strong);color:var(--text-muted)">${g.where === 'spor' ? '→ Bakım' : '→ Spor'}</button>
       <button class="delete-btn" onclick="deleteGrooming('${g.id}')">Sil</button>
     `;
-    container.appendChild(card);
-  });
+    return card;
+}
+
+function renderGroomingInto(container, items, adderId) {
+  if (!container) return;
+  const s = load();
+  container.innerHTML = '';
+  items.forEach(g => container.appendChild(groomingCard(g, s)));
   if (adderId) {
     const adder = document.createElement('div');
     adder.className = 'adder-card';
@@ -1210,109 +1085,6 @@ function moveGrooming(id) {
   renderGrooming();
   renderWorkout();
 }
-
-function setWater(count) {
-  if (count < 0) return;
-  const s = load();
-  const prev = gv(s.water && s.water[todayKey()]) || 0;
-  if (!s.water) s.water = {};
-  s.water[todayKey()] = stamp(count);
-  save(s);
-  justPoured = count > prev;  // azaltırken sessiz
-  renderWater();
-  justPoured = false;
-}
-
-// "+" sayıyı ekrandan değil DEPODAN taze okur: bayat ekran yeni güne
-// yanlış değer yazmasın (gece yarısı 3 → 4 yerine 1'den başlasın)
-function addWater() {
-  const s = load();
-  setWater((gv(s.water && s.water[todayKey()]) || 0) + 1);
-}
-
-// Boş kare çizilmez, payda yok — sadece içilen birikir
-function renderWater() {
-  const s = load();
-  const count = gv(s.water && s.water[todayKey()]) || 0;
-  const container = document.getElementById('waterCups');
-  let html = '';
-  for (let i = 0; i < count; i++) {
-    const pop = (i === count - 1 && justPoured) ? ' pop' : '';
-    // Dolu kareye basmak o noktaya kadar geri alır
-    html += `<div class="cup filled${pop}" onclick="setWater(${i})"></div>`;
-  }
-  html += `<div class="cup cup-add" onclick="addWater()">+</div>`;
-  if (count) html += `<span class="water-count">${count} bardak</span>`;
-  container.innerHTML = html;
-}
-
-function isTaskDone(id) {
-  const s = load();
-  return !!gv(s.tasks && s.tasks[id]);
-}
-
-function toggleTask(id) {
-  if (editMode) return;
-  const s = load();
-  if (!s.tasks) s.tasks = {};
-  s.tasks[id] = stamp(!gv(s.tasks[id]));
-  save(s);
-  renderTasks();
-}
-
-function makeTaskCard(t, done) {
-  const card = document.createElement('div');
-  card.className = 'task-card' + (done ? ' done-task' : '');
-  card.onclick = (e) => {
-    if (editMode) return;
-    if (e.target.closest('.delete-btn')) return;
-    toggleTask(t.id);
-  };
-  card.innerHTML = `
-    <div class="check-circle ${done ? 'checked' : ''}"><div class="checkmark"></div></div>
-    <div class="task-text">${escapeHtml(t.text)}</div>
-    <button class="delete-btn" onclick="event.stopPropagation(); deleteTask('${t.id}')">Sil</button>
-  `;
-  return card;
-}
-
-function toggleDoneSection() {
-  doneOpen = !doneOpen;
-  renderTasks();
-}
-
-function renderTasks() {
-  const container = document.getElementById('tasksContainer');
-  container.innerHTML = '';
-
-  const active = TASKS.filter(t => !isTaskDone(t.id));
-  const done   = TASKS.filter(t =>  isTaskDone(t.id));
-
-  active.forEach(t => container.appendChild(makeTaskCard(t, false)));
-
-  const adder = document.createElement('div');
-  adder.className = 'adder-card';
-  adder.id = 'taskAdder';
-  adder.innerHTML = '<button class="adder-btn" onclick="startAddTask()">+ Yeni</button>';
-  container.appendChild(adder);
-
-  if (done.length > 0) {
-    const arrow = doneOpen ? '▾' : '▸';
-    const toggle = document.createElement('button');
-    toggle.className = 'done-toggle';
-    toggle.textContent = arrow + ' Tamamlananlar (' + done.length + ')';
-    toggle.onclick = toggleDoneSection;
-    container.appendChild(toggle);
-
-    if (doneOpen) {
-      done.forEach(t => container.appendChild(makeTaskCard(t, true)));
-    }
-  }
-}
-
-
-/* ---------- Spor: progressive overload takibi ---------- */
-/* Veri: s.workouts[gun][hareketId] = damgali [{r:tekrar, w:agirlik} x SET_COUNT] */
 
 function workoutSessions(exId) {
   const s = load();
@@ -1543,189 +1315,198 @@ function deleteExercise(id) {
 }
 
 
-/* ---------- Takip: tarih tetikli is/vaka takibi ---------- */
-/* Veri: s.followList = [{id,title,due:'YYYY-MM-DD',mod}] (tanimlar, mergeList)
-         s.follow[id]  = damgali bool (kapatildi mi, mergeStamped) */
+
+/* ---------- Tek havuz ----------
+   s.itemList = [{id, title, due?:'YYYY-MM-DD', touched, mod}]
+   s.itemDone[id] = damgali bool
+   Tarih ISTEGE BAGLI: yakalarken hicbir karar verilmez.
+   Tarihli olan gunu gelince, tarihsiz olan en uzun suredir bekleyenden
+   baslayarak bos slotlari doldurur. Boylece hicbir sey kaybolmaz ama
+   ekran da hicbir zaman duvara donmez. */
 
 function keyToDate(k) {
-  const parts = String(k || '').split('-').map(Number);
-  return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+  const a = String(k || '').split('-').map(Number);
+  return new Date(a[0], (a[1] || 1) - 1, a[2] || 1);
 }
-
 function daysUntil(k) {
-  const a = new Date(); a.setHours(0, 0, 0, 0);
-  const b = keyToDate(k); b.setHours(0, 0, 0, 0);
+  const a = new Date(); a.setHours(0,0,0,0);
+  const b = keyToDate(k); b.setHours(0,0,0,0);
   return Math.round((b - a) / 86400000);
 }
-
 function dueLabel(k) {
-  const n = daysUntil(k);
-  if (n < 0)   return (-n) + ' gün gecikti';
-  if (n === 0) return 'bugün';
-  if (n === 1) return 'yarın';
-  if (n < FOLLOW_HORIZON) return n + ' gün sonra';
-  return keyToDate(k).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+  const d = daysUntil(k);
+  if (d < 0)   return (-d) + ' gün gecikti';
+  if (d === 0) return 'bugün';
+  if (d === 1) return 'yarın';
+  if (d < 14)  return d + ' gün sonra';
+  return keyToDate(k).toLocaleDateString('tr-TR', { day:'numeric', month:'long' });
 }
-
-function isFollowClosed(id) {
+function isItemDone(id) {
   const s = load();
-  return !!gv(s.follow && s.follow[id]);
+  return !!gv(s.itemDone && s.itemDone[id]);
 }
 
-function followCard(f, closed) {
-  const over = !closed && daysUntil(f.due) < 0;
+function renderCapture() {
+  const el = document.getElementById('captureBox');
+  if (!el) return;
+  if (el.querySelector('#captureInput')) return;   // yazarken yeniden kurma
+  el.innerHTML = '<div class="capture-card"><input id="captureInput" placeholder="Aklında ne var?" /></div>';
+  const inp = document.getElementById('captureInput');
+  inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); captureNow(); } };
+}
+
+function captureNow() {
+  const inp = document.getElementById('captureInput');
+  if (!inp) return;
+  const v = inp.value.trim();
+  if (!v) return;
+  ITEMS.push({ id: 'i' + Date.now() + Math.floor(Math.random()*1000),
+               title: v, touched: Date.now(), mod: Date.now() });
+  saveLists();
+  inp.value = '';
+  renderNow(); renderItems();
+  inp.focus();     // ust uste dokmek icin odak kutuda kalir
+}
+
+function doneItem(id) {
+  const s = load();
+  if (!s.itemDone) s.itemDone = {};
+  s.itemDone[id] = stamp(true);
+  save(s);
+  renderNow(); renderItems();
+}
+function reopenItem(id) {
+  const s = load();
+  if (!s.itemDone) s.itemDone = {};
+  s.itemDone[id] = stamp(false);
+  save(s);
+  renderNow(); renderItems();
+}
+/* "Sonra": sirayi arkaya atar. Kac kez ertelendigi SAYILMAZ — sayac suclu hissettirir. */
+function laterItem(id) {
+  const it = ITEMS.find(x => x.id === id);
+  if (!it) return;
+  it.touched = Date.now();
+  if (it.due && daysUntil(it.due) <= 0) it.due = dayKey(-1);
+  it.mod = Date.now();
+  saveLists();
+  renderNow(); renderItems();
+}
+function deleteItem(id) {
+  const it = ITEMS.find(x => x.id === id);
+  if (!it) return;
+  if (!confirm('"' + it.title + '" silinsin mi?')) return;
+  ITEMS = ITEMS.filter(x => x.id !== id);
+  recordDeletion(id);
+  saveLists();
+  renderNow(); renderItems();
+}
+function openItemDate(id) {
+  const el = document.getElementById('item-sub-' + id);
+  if (!el) return;
+  const btns = SNOOZE.map(x =>
+    '<button class="quick-time-btn" onclick="setItemDate(\'' + id + '\',' + x[0] + ')">' + x[1] + '</button>'
+  ).join('');
+  el.innerHTML = '<div class="quick-time-picker" onclick="event.stopPropagation()">' + btns +
+    '<button class="quick-time-btn" onclick="clearItemDate(\'' + id + '\')">Tarihsiz</button>' +
+    '<button class="quick-time-btn" onclick="renderItems()" style="opacity:0.5">✕</button></div>';
+}
+function setItemDate(id, days) {
+  const it = ITEMS.find(x => x.id === id);
+  if (!it) return;
+  it.due = dayKey(-Number(days)); it.mod = Date.now();
+  saveLists(); renderNow(); renderItems();
+}
+function clearItemDate(id) {
+  const it = ITEMS.find(x => x.id === id);
+  if (!it) return;
+  delete it.due; it.touched = Date.now(); it.mod = Date.now();
+  saveLists(); renderNow(); renderItems();
+}
+
+function itemCard(it, opts) {
+  opts = opts || {};
+  const over = it.due && daysUntil(it.due) < 0;
+  const sub = it.due ? dueLabel(it.due) : (opts.showUndated ? 'tarihsiz' : '');
   const card = document.createElement('div');
-  card.className = 'shower-card' + (closed ? ' done-task' : '');
+  card.className = 'shower-card' + (opts.done ? ' done-task' : '');
   card.style.marginBottom = '6px';
   card.innerHTML =
     '<div class="shower-info">' +
-      '<div class="shower-title">' + escapeHtml(f.title) + '</div>' +
-      '<div class="shower-sub' + (over ? ' grooming-time-overdue' : '') + '" id="follow-sub-' + f.id + '">' +
-        escapeHtml(closed ? 'kapatıldı' : dueLabel(f.due)) +
-      '</div>' +
+      '<div class="shower-title">' + escapeHtml(it.title) + '</div>' +
+      '<div class="shower-sub' + (over ? ' grooming-time-overdue' : '') + '" id="item-sub-' + it.id + '">' +
+        escapeHtml(sub) + '</div>' +
     '</div>' +
-    (closed
-      ? '<button class="shower-btn" onclick="reopenFollow(\'' + f.id + '\')">Geri aç</button>'
-      : '<button class="shower-btn" onclick="openSnooze(\'' + f.id + '\')">Ertele</button>' +
-        '<button class="shower-btn" onclick="closeFollow(\'' + f.id + '\')">Kapat</button>') +
-    '<button class="delete-btn" onclick="deleteFollow(\'' + f.id + '\')">Sil</button>';
+    (opts.done
+      ? '<button class="shower-btn" onclick="reopenItem(\'' + it.id + '\')">Geri aç</button>'
+      : '<button class="shower-btn" onclick="doneItem(\'' + it.id + '\')">Bitti</button>' +
+        (opts.withDate
+          ? '<button class="shower-btn" onclick="openItemDate(\'' + it.id + '\')">Tarih</button>'
+          : '<button class="shower-btn" onclick="laterItem(\'' + it.id + '\')">Sonra</button>')) +
+    '<button class="delete-btn" onclick="deleteItem(\'' + it.id + '\')">Sil</button>';
   return card;
 }
 
-/* Erteleme secenekleri yerinde acilir — tarih yazmak yok, tek dokunus */
-function openSnooze(id) {
-  const el = document.getElementById('follow-sub-' + id);
-  if (!el) return;
-  const btns = SNOOZE.map(x =>
-    '<button class="quick-time-btn" onclick="snoozeFollow(\'' + id + '\',' + x[0] + ')">' + x[1] + '</button>'
-  ).join('');
-  el.innerHTML = '<div class="quick-time-picker" onclick="event.stopPropagation()">' + btns +
-    '<button class="quick-time-btn" onclick="renderFollow()" style="opacity:0.5">✕</button></div>';
-}
-
-/* Erteleme BUGUNDEN itibaren sayilir: "1 ay ertele" = bir ay sonra bak */
-function snoozeFollow(id, days) {
-  const f = FOLLOW_LIST.find(x => x.id === id);
-  if (!f) return;
-  f.due = dayKey(-Number(days));
-  f.mod = Date.now();
-  saveLists();
-  renderFollow();
-}
-
-function closeFollow(id) {
-  const s = load();
-  if (!s.follow) s.follow = {};
-  s.follow[id] = stamp(true);
-  save(s);
-  renderFollow();
-}
-
-function reopenFollow(id) {
-  const s = load();
-  if (!s.follow) s.follow = {};
-  s.follow[id] = stamp(false);
-  save(s);
-  renderFollow();
-}
-
-function deleteFollow(id) {
-  const f = FOLLOW_LIST.find(x => x.id === id);
-  if (!f) return;
-  if (!confirm('"' + f.title + '" silinsin mi?')) return;
-  FOLLOW_LIST = FOLLOW_LIST.filter(x => x.id !== id);
-  recordDeletion(id);
-  saveLists();
-  renderFollow();
-}
-
-function startAddFollow() {
-  const adder = document.getElementById('followAdder');
-  if (!adder) return;
-  const btns = SNOOZE.map(x =>
-    '<button class="quick-time-btn" onclick="confirmAddFollow(' + x[0] + ')">' + x[1] + '</button>'
-  ).join('');
-  adder.innerHTML =
-    '<div class="adder-input-card">' +
-      '<input id="followInput" placeholder="Ne takip edeceksin?" />' +
-      '<div class="quick-time-picker" style="margin-top:8px">' + btns +
-        '<button class="quick-time-btn" onclick="renderFollow()" style="opacity:0.5">✕</button>' +
-      '</div>' +
-    '</div>';
-  const input = document.getElementById('followInput');
-  input.focus();
-  // onblur YOK: sure dugmesine basmak once blur tetikler, kayit yanlis sureyle olusurdu
-  input.onkeydown = (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); confirmAddFollow(7); }
-    else if (e.key === 'Escape') { e.preventDefault(); renderFollow(); }
-  };
-}
-
-function confirmAddFollow(days) {
-  const input = document.getElementById('followInput');
-  if (!input) return;
-  const val = input.value.trim();
-  if (!val) { renderFollow(); return; }
-  FOLLOW_LIST.push({
-    id: 'f' + Date.now() + Math.floor(Math.random() * 1000),
-    title: val,
-    due: dayKey(-Number(days)),
-    mod: Date.now()
-  });
-  saveLists();
-  renderFollow();
-}
-
-function toggleFollowLater()  { followLaterOpen  = !followLaterOpen;  renderFollow(); }
-function toggleFollowClosed() { followClosedOpen = !followClosedOpen; renderFollow(); }
-
-function renderFollow() {
-  const container = document.getElementById('followContainer');
+/* Simdi: SADECE su an ilgilenilmesi gereken. Hicbiri yoksa bolum hic cizilmez. */
+function renderNow() {
+  const container = document.getElementById('nowContainer');
+  const sec = document.getElementById('nowSection');
   if (!container) return;
   const s = load();
   container.innerHTML = '';
-  const closedOf = f => !!gv(s.follow && s.follow[f.id]);
-  // Tarihe gore siralanir: ertelenen kayit kendiliginden asagi iner, hicbir sey basa firlamaz
-  const open = FOLLOW_LIST.filter(f => !closedOf(f))
-    .sort((a, b) => String(a.due || '').localeCompare(String(b.due || '')));
-  const closed = FOLLOW_LIST.filter(closedOf);
-  const soon  = open.filter(f => daysUntil(f.due) < FOLLOW_HORIZON);
-  const later = open.filter(f => daysUntil(f.due) >= FOLLOW_HORIZON);
+  const rows = [];
 
-  soon.forEach(f => container.appendChild(followCard(f, false)));
+  GROOMING_LIST.filter(g => g.where !== 'spor').forEach(g => {
+    const ts = gv(s.grooming && s.grooming[g.id]);
+    if (!ts) return;
+    if ((Date.now() - safeTs(ts)) / 3600000 > (g.warnAfterHours || 48)) rows.push({ g: g });
+  });
 
-  const adder = document.createElement('div');
-  adder.className = 'adder-card always';
-  adder.id = 'followAdder';
-  adder.innerHTML = '<button class="adder-btn" onclick="startAddFollow()">+ Yeni takip</button>';
-  container.appendChild(adder);
+  const open = ITEMS.filter(i => !isItemDone(i.id));
+  open.filter(i => i.due && daysUntil(i.due) <= 0)
+      .sort((a,b) => String(a.due).localeCompare(String(b.due)))
+      .forEach(i => rows.push({ it: i }));
+  open.filter(i => !i.due)
+      .sort((a,b) => (a.touched || 0) - (b.touched || 0))
+      .forEach(i => { if (rows.length < NOW_MAX) rows.push({ it: i }); });
 
-  if (later.length) {
+  const shown = rows.slice(0, NOW_MAX);
+  if (sec) sec.hidden = (shown.length === 0);
+  shown.forEach(r => container.appendChild(r.g ? groomingCard(r.g, s) : itemCard(r.it, {})));
+}
+
+/* Liste: havuzun tamami */
+function renderItems() {
+  const container = document.getElementById('itemsContainer');
+  if (!container) return;
+  container.innerHTML = '';
+  const open = ITEMS.filter(i => !isItemDone(i.id));
+  const done = ITEMS.filter(i =>  isItemDone(i.id));
+  open.filter(i => i.due).sort((a,b) => String(a.due).localeCompare(String(b.due)))
+      .forEach(i => container.appendChild(itemCard(i, { withDate: true })));
+  open.filter(i => !i.due).sort((a,b) => (a.touched || 0) - (b.touched || 0))
+      .forEach(i => container.appendChild(itemCard(i, { withDate: true, showUndated: true })));
+
+  if (done.length) {
     const t = document.createElement('button');
     t.className = 'done-toggle';
-    t.textContent = (followLaterOpen ? '▾' : '▸') + ' İleride (' + later.length + ')';
-    t.onclick = toggleFollowLater;
+    t.textContent = (doneOpen ? '▾' : '▸') + ' Tamamlananlar (' + done.length + ')';
+    t.onclick = toggleDoneSection;
     container.appendChild(t);
-    if (followLaterOpen) later.forEach(f => container.appendChild(followCard(f, false)));
-  }
-  if (closed.length) {
-    const t = document.createElement('button');
-    t.className = 'done-toggle';
-    t.textContent = (followClosedOpen ? '▾' : '▸') + ' Kapatılanlar (' + closed.length + ')';
-    t.onclick = toggleFollowClosed;
-    container.appendChild(t);
-    if (followClosedOpen) closed.forEach(f => container.appendChild(followCard(f, true)));
+    if (doneOpen) done.forEach(i => container.appendChild(itemCard(i, { done: true })));
   }
 }
 
-const VIEWS = { panel: 'panelView', spor: 'sporView', takip: 'takipView' };
+function toggleDoneSection() { doneOpen = !doneOpen; renderItems(); }
+
+const VIEWS = { simdi: 'simdiView', spor: 'sporView', liste: 'listeView' };
 
 /* Gezinme ustte ve altta AYNI kaynaktan uretilir — iki kopya hic ayrisamaz.
    Aktiflik id ile degil data- ile izlenir, cunku id'ler tekil olmali. */
 function navHTML() {
-  return '<button class="nav-btn" data-view="panel" onclick="setView(\'panel\')">Panel</button>' +
+  return '<button class="nav-btn" data-view="simdi" onclick="setView(\'simdi\')">Şimdi</button>' +
          '<button class="nav-btn" data-view="spor" onclick="setView(\'spor\')">Spor</button>' +
-         '<button class="nav-btn" data-view="takip" onclick="setView(\'takip\')">Takip</button>' +
+         '<button class="nav-btn" data-view="liste" onclick="setView(\'liste\')">Liste</button>' +
          '<a class="nav-btn" href="gundem.html">Gündem</a>' +
          '<button class="nav-btn" data-edit="1" onclick="toggleEditMode()">Düzenle</button>';
 }
@@ -1771,12 +1552,11 @@ function renderHeader() {
 function renderAll() {
   loadLists();
   renderHeader();
-  renderHabits();
+  renderCapture();
   renderGrooming();
-  renderWater();
-  renderTasks();
+  renderNow();
+  renderItems();
   renderWorkout();
-  renderFollow();
   applyView();
 }
 
@@ -1946,14 +1726,14 @@ function mergeState(local, drive) {
   out.water = mergeMap(local.water, drive.water, mergeStamped);
   out.screen = mergeMap(local.screen, drive.screen, mergeStamped);
   out.workouts = mergeMap(local.workouts, drive.workouts, (ld, dd) => mergeMap(ld, dd, mergeStamped));
-  out.follow = mergeMap(local.follow, drive.follow, mergeStamped);
+  out.itemDone = mergeMap(local.itemDone, drive.itemDone, mergeStamped);
   out.tasks = mergeMap(local.tasks, drive.tasks, mergeStamped);
   // listeler: id bazında birleşim, silinenler hariç
   if (local.habitList || drive.habitList) out.habitList = mergeList(local.habitList, drive.habitList, deleted);
   if (local.taskList || drive.taskList) out.taskList = mergeList(local.taskList, drive.taskList, deleted);
   if (local.groomingList || drive.groomingList) out.groomingList = mergeList(local.groomingList, drive.groomingList, deleted);
   if (local.exerciseList || drive.exerciseList) out.exerciseList = mergeList(local.exerciseList, drive.exerciseList, deleted);
-  if (local.followList || drive.followList) out.followList = mergeList(local.followList, drive.followList, deleted);
+  if (local.itemList || drive.itemList) out.itemList = mergeList(local.itemList, drive.itemList, deleted);
   return out;
 }
 
