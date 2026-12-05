@@ -397,6 +397,16 @@
     width: 100%; border: none; outline: none; background: transparent;
     font-family: 'DM Sans', sans-serif; font-size: 16px; color: var(--text);
   }
+  .capture-ok {
+    font-size: 11px;
+    color: var(--green);
+    margin-top: 6px;
+    padding-left: 2px;
+    opacity: 0;
+    transition: opacity 0.25s;
+    min-height: 14px;
+  }
+  .capture-ok.on { opacity: 1; }
   .days-ago { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
 
   /* Ekran süresi — sadece kayıt, hedef/renk/trend yok */
@@ -587,8 +597,13 @@
     <div id="captureBox"></div>
   </div>
 
+  <div class="section" id="routineSection" hidden>
+    <div class="section-label">Rutin</div>
+    <div id="routineContainer"></div>
+  </div>
+
   <div class="section" id="nowSection" hidden>
-    <div class="section-label">Şimdi</div>
+    <div class="section-label">Yapılacak</div>
     <div id="nowContainer"></div>
   </div>
 
@@ -676,7 +691,7 @@ const DEFAULT_EXERCISES = [
   { id: 'row',      name: 'Barbell Row' },
 ];
 const SET_COUNT = 4;
-const APP_VERSION = '2026-12-04';
+const APP_VERSION = '2026-12-05c';
 /* Erteleme SADECE gun bazli — saat/dakika yok, takip icin anlamsiz */
 const SNOOZE = [[1,'1 gün'],[3,'3 gün'],[7,'1 hafta'],[14,'2 hafta'],[30,'1 ay'],[90,'3 ay']];
 const FOLLOW_HORIZON = 14;   // bu kadar gun otesi "Ileride" icinde katli durur
@@ -702,7 +717,8 @@ let TASKS = [];
 let GROOMING_LIST = [];
 let EXERCISE_LIST = [];
 let ITEMS = [];
-const NOW_MAX = 5;   // Simdi ekraninda en fazla satir
+const NOW_MAX = 5;   // Yapilacak bolumunde en fazla satir
+let captureOkTimer = null;
 let followLaterOpen = false;
 let followClosedOpen = false;
 let currentView = 'simdi';
@@ -738,15 +754,23 @@ function isNetworkError(e) {
 
 function pad(n) { return String(n).padStart(2, '0'); }
 
-function todayKey() {
-  const d = new Date();
-  return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+/* Gun gece yarisi degil 03:00'te doner: 01:00'de hala "dun"dur.
+   Gece gec saatte acildiginda gunluk isler sifirlanmis gorunmesin diye. */
+const DAY_START_HOUR = 3;
+function dayStartOf(dateLike) {
+  const x = new Date(dateLike);
+  if (x.getHours() < DAY_START_HOUR) x.setDate(x.getDate() - 1);
+  x.setHours(0, 0, 0, 0);
+  return x;
 }
+function keyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+
+function todayKey() { return keyOf(dayStartOf(new Date())); }
 
 function dayKey(offset) {
-  const d = new Date();
+  const d = dayStartOf(new Date());
   d.setDate(d.getDate() - offset);
-  return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  return keyOf(d);
 }
 
 function migrate() {
@@ -861,7 +885,7 @@ function loadLists() {
   TASKS        = Array.isArray(s.taskList)     ? s.taskList     : [];
   ITEMS        = Array.isArray(s.itemList)     ? s.itemList     : [];
   GROOMING_LIST = (Array.isArray(s.groomingList) ? s.groomingList : DEFAULT_GROOMING.map(g => ({ ...g })))
-    .map(g => ({ warnAfterHours: 48, ...g }));
+    .map(g => ({ warnAfterHours: 48, btnText: 'Şimdi yaptım', ...g }));
   EXERCISE_LIST = Array.isArray(s.exerciseList) ? s.exerciseList : DEFAULT_EXERCISES.map(e => ({ ...e }));
 
   // Tek seferlik siniflandirma: alan yoksa doldur. Elle degistirilmis olanlara dokunmaz.
@@ -911,10 +935,8 @@ function logGrooming(id) {
 }
 
 function calDaysAgo(ts) {
-  // Geçen saate göre değil, TAKVİM gününe göre fark (dün 20:00 → bu sabah = 1 gün)
-  const a = new Date(); a.setHours(0, 0, 0, 0);
-  const b = new Date(ts); b.setHours(0, 0, 0, 0);
-  return Math.round((a - b) / 86400000);
+  // Gecen saate gore degil, GUN sinirina gore fark (03:00 kaymasiyla)
+  return Math.round((dayStartOf(new Date()) - dayStartOf(new Date(ts))) / 86400000);
 }
 
 // İleri tarihli kayıt sonsuza dek "Az önce" gösterip uyarıyı susturuyordu:
@@ -1024,7 +1046,7 @@ function deleteGrooming(id) {
   renderGrooming();
 }
 
-function groomingCard(g, s) {
+function groomingCard(g, s, manage) {
     const raw = s.grooming && s.grooming[g.id];
     const ts = gv(raw);
     const subText = ts ? groomingTimeLabel(ts, isDayOnly(raw)) : '—';
@@ -1049,9 +1071,10 @@ function groomingCard(g, s) {
         >${escapeHtml(subText)}${overdue ? ' <span class="grooming-next">· sırada</span>' : ''}</div>
         ${warnConfig}
       </div>
-      <button class="shower-btn${pop ? ' pressed' : ''}" onclick="logGrooming('${g.id}')">${escapeHtml(g.btnText)}</button>
+      <button class="shower-btn${pop ? ' pressed' : ''}" onclick="logGrooming('${g.id}')">${escapeHtml(g.btnText || 'Şimdi yaptım')}</button>
+      ${manage ? `
       <button class="delete-btn" onclick="moveGrooming('${g.id}')" style="border-color:var(--border-strong);color:var(--text-muted)">${g.where === 'spor' ? '→ Bakım' : '→ Spor'}</button>
-      <button class="delete-btn" onclick="deleteGrooming('${g.id}')">Sil</button>
+      <button class="delete-btn" onclick="deleteGrooming('${g.id}')">Sil</button>` : ''}
     `;
     return card;
 }
@@ -1060,7 +1083,7 @@ function renderGroomingInto(container, items, adderId) {
   if (!container) return;
   const s = load();
   container.innerHTML = '';
-  items.forEach(g => container.appendChild(groomingCard(g, s)));
+  items.forEach(g => container.appendChild(groomingCard(g, s, true)));
   if (adderId) {
     const adder = document.createElement('div');
     adder.className = 'adder-card';
@@ -1329,9 +1352,8 @@ function keyToDate(k) {
   return new Date(a[0], (a[1] || 1) - 1, a[2] || 1);
 }
 function daysUntil(k) {
-  const a = new Date(); a.setHours(0,0,0,0);
   const b = keyToDate(k); b.setHours(0,0,0,0);
-  return Math.round((b - a) / 86400000);
+  return Math.round((b - dayStartOf(new Date())) / 86400000);
 }
 function dueLabel(k) {
   const d = daysUntil(k);
@@ -1341,16 +1363,25 @@ function dueLabel(k) {
   if (d < 14)  return d + ' gün sonra';
   return keyToDate(k).toLocaleDateString('tr-TR', { day:'numeric', month:'long' });
 }
+/* Gunluk tekrar eden kayitta "bitti" kalici degil, O GUNE ait:
+   itemDone[id] = o gunun anahtari. Ertesi gun kendiliginden geri gelir. */
 function isItemDone(id) {
-  const s = load();
-  return !!gv(s.itemDone && s.itemDone[id]);
+  const v = gv(load().itemDone && load().itemDone[id]);
+  const it = ITEMS.find(x => x.id === id);
+  if (it && it.repeat === 'daily') return v === todayKey();
+  return !!v;
+}
+/* "Sonra" ile yarina atilmis mi */
+function isSnoozed(it) {
+  return !!(it.snoozeUntil && daysUntil(it.snoozeUntil) > 0);
 }
 
 function renderCapture() {
   const el = document.getElementById('captureBox');
   if (!el) return;
   if (el.querySelector('#captureInput')) return;   // yazarken yeniden kurma
-  el.innerHTML = '<div class="capture-card"><input id="captureInput" placeholder="Aklında ne var?" /></div>';
+  el.innerHTML = '<div class="capture-card"><input id="captureInput" placeholder="Aklında ne var?" /></div>' +
+                 '<div class="capture-ok" id="captureOk"></div>';
   const inp = document.getElementById('captureInput');
   inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); captureNow(); } };
 }
@@ -1366,12 +1397,22 @@ function captureNow() {
   inp.value = '';
   renderNow(); renderItems();
   inp.focus();     // ust uste dokmek icin odak kutuda kalir
+  // "Yazdim ama hicbir sey olmadi" hissini onler: kota doluysa kayit
+  // Yapilacak'ta gorunmeyebiliyor, onay satiri gittigini soyler
+  const ok = document.getElementById('captureOk');
+  if (ok) {
+    ok.textContent = '✓ ' + v + ' — eklendi';
+    ok.classList.add('on');
+    clearTimeout(captureOkTimer);
+    captureOkTimer = setTimeout(() => ok.classList.remove('on'), 2500);
+  }
 }
 
 function doneItem(id) {
+  const it = ITEMS.find(x => x.id === id);
   const s = load();
   if (!s.itemDone) s.itemDone = {};
-  s.itemDone[id] = stamp(true);
+  s.itemDone[id] = stamp(it && it.repeat === 'daily' ? todayKey() : true);
   save(s);
   renderNow(); renderItems();
 }
@@ -1382,12 +1423,14 @@ function reopenItem(id) {
   save(s);
   renderNow(); renderItems();
 }
-/* "Sonra": sirayi arkaya atar. Kac kez ertelendigi SAYILMAZ — sayac suclu hissettirir. */
+/* "Sonra" = YARIN. Her tur kayitta ayni anlama gelir, boylece ongorulebilir.
+   Kac kez ertelendigi SAYILMAZ — sayac suclu hissettirir. */
 function laterItem(id) {
   const it = ITEMS.find(x => x.id === id);
   if (!it) return;
   it.touched = Date.now();
-  if (it.due && daysUntil(it.due) <= 0) it.due = dayKey(-1);
+  if (it.due) it.due = dayKey(-1);          // tarihli: tarihi yarina
+  else it.snoozeUntil = dayKey(-1);         // tarihsiz/gunluk: yarina kadar gizle
   it.mod = Date.now();
   saveLists();
   renderNow(); renderItems();
@@ -1407,27 +1450,42 @@ function openItemDate(id) {
   const btns = SNOOZE.map(x =>
     '<button class="quick-time-btn" onclick="setItemDate(\'' + id + '\',' + x[0] + ')">' + x[1] + '</button>'
   ).join('');
-  el.innerHTML = '<div class="quick-time-picker" onclick="event.stopPropagation()">' + btns +
+  el.innerHTML = '<div class="quick-time-picker" onclick="event.stopPropagation()">' +
+    '<button class="quick-time-btn" onclick="setItemRepeat(\'' + id + '\')">Her gün</button>' + btns +
     '<button class="quick-time-btn" onclick="clearItemDate(\'' + id + '\')">Tarihsiz</button>' +
     '<button class="quick-time-btn" onclick="renderItems()" style="opacity:0.5">✕</button></div>';
 }
 function setItemDate(id, days) {
   const it = ITEMS.find(x => x.id === id);
   if (!it) return;
-  it.due = dayKey(-Number(days)); it.mod = Date.now();
+  it.due = dayKey(-Number(days));
+  delete it.repeat; delete it.snoozeUntil;
+  it.mod = Date.now();
+  saveLists(); renderNow(); renderItems();
+}
+/* Gunluk tekrar: her gun listede belirir, yapinca o gunluk gider */
+function setItemRepeat(id) {
+  const it = ITEMS.find(x => x.id === id);
+  if (!it) return;
+  it.repeat = 'daily';
+  delete it.due; delete it.snoozeUntil;
+  it.mod = Date.now();
   saveLists(); renderNow(); renderItems();
 }
 function clearItemDate(id) {
   const it = ITEMS.find(x => x.id === id);
   if (!it) return;
-  delete it.due; it.touched = Date.now(); it.mod = Date.now();
+  delete it.due; delete it.repeat; delete it.snoozeUntil;
+  it.touched = Date.now(); it.mod = Date.now();
   saveLists(); renderNow(); renderItems();
 }
 
 function itemCard(it, opts) {
   opts = opts || {};
   const over = it.due && daysUntil(it.due) < 0;
-  const sub = it.due ? dueLabel(it.due) : (opts.showUndated ? 'tarihsiz' : '');
+  const sub = it.repeat === 'daily' ? 'her gün'
+            : it.due ? dueLabel(it.due)
+            : (opts.showUndated ? 'tarihsiz' : '');
   const card = document.createElement('div');
   card.className = 'shower-card' + (opts.done ? ' done-task' : '');
   card.style.marginBottom = '6px';
@@ -1443,16 +1501,34 @@ function itemCard(it, opts) {
         (opts.withDate
           ? '<button class="shower-btn" onclick="openItemDate(\'' + it.id + '\')">Tarih</button>'
           : '<button class="shower-btn" onclick="laterItem(\'' + it.id + '\')">Sonra</button>')) +
-    '<button class="delete-btn" onclick="deleteItem(\'' + it.id + '\')">Sil</button>';
+    /* Sil yalnizca yonetim gorunumlerinde (Liste). Acilis ekraninda
+       dokunacagi butonun hemen yaninda geri alinamaz bir buton durmasin. */
+    (opts.manage ? '<button class="delete-btn" onclick="deleteItem(\'' + it.id + '\')">Sil</button>' : '');
   return card;
 }
 
-/* Simdi: SADECE su an ilgilenilmesi gereken. Hicbiri yoksa bolum hic cizilmez. */
+/* RUTIN ve YAPILACAK ayri bolumler:
+   Rutin sabit ve kucuk bir kume — kota YOK, her gun gorunur, yapildikca kisalir.
+   Yapilacak sinirsiz — kota VAR (NOW_MAX), sirayla doner.
+   Ikisi ayni kotayi paylasinca biri digerini ekrandan itiyordu. */
 function renderNow() {
+  const s = load();
+  const open = ITEMS.filter(i => !isItemDone(i.id) && !isSnoozed(i));
+
+  // --- RUTIN ---
+  const rc = document.getElementById('routineContainer');
+  const rsec = document.getElementById('routineSection');
+  if (rc) {
+    rc.innerHTML = '';
+    const routines = open.filter(i => i.repeat === 'daily');
+    if (rsec) rsec.hidden = (routines.length === 0);   // hepsi yapildiysa bolum hic cizilmez
+    routines.forEach(i => rc.appendChild(itemCard(i, {})));
+  }
+
+  // --- YAPILACAK ---
   const container = document.getElementById('nowContainer');
   const sec = document.getElementById('nowSection');
   if (!container) return;
-  const s = load();
   container.innerHTML = '';
   const rows = [];
 
@@ -1461,18 +1537,28 @@ function renderNow() {
     if (!ts) return;
     if ((Date.now() - safeTs(ts)) / 3600000 > (g.warnAfterHours || 48)) rows.push({ g: g });
   });
-
-  const open = ITEMS.filter(i => !isItemDone(i.id));
   open.filter(i => i.due && daysUntil(i.due) <= 0)
       .sort((a,b) => String(a.due).localeCompare(String(b.due)))
       .forEach(i => rows.push({ it: i }));
-  open.filter(i => !i.due)
-      .sort((a,b) => (a.touched || 0) - (b.touched || 0))
-      .forEach(i => { if (rows.length < NOW_MAX) rows.push({ it: i }); });
+  const undated = open.filter(i => !i.due && i.repeat !== 'daily')
+      .sort((a,b) => (a.touched || 0) - (b.touched || 0));
+  let placed = 0;
+  undated.forEach(i => { if (rows.length < NOW_MAX) { rows.push({ it: i }); placed++; } });
 
   const shown = rows.slice(0, NOW_MAX);
-  if (sec) sec.hidden = (shown.length === 0);
+  // kotaya sigmayan: tasan tarihli/bakim + hic yerlestirilemeyen tarihsiz
+  const hidden = (rows.length - shown.length) + (undated.length - placed);
+  if (sec) sec.hidden = (shown.length === 0 && hidden === 0);
   shown.forEach(r => container.appendChild(r.g ? groomingCard(r.g, s) : itemCard(r.it, {})));
+
+  // Kotaya sigmayanlar unutulmasin: sayi degil, sadece kapi
+  if (hidden > 0) {
+    const more = document.createElement('button');
+    more.className = 'done-toggle';
+    more.textContent = 'Hepsi →';
+    more.onclick = () => setView('liste');
+    container.appendChild(more);
+  }
 }
 
 /* Liste: havuzun tamami */
@@ -1482,10 +1568,12 @@ function renderItems() {
   container.innerHTML = '';
   const open = ITEMS.filter(i => !isItemDone(i.id));
   const done = ITEMS.filter(i =>  isItemDone(i.id));
-  open.filter(i => i.due).sort((a,b) => String(a.due).localeCompare(String(b.due)))
-      .forEach(i => container.appendChild(itemCard(i, { withDate: true })));
-  open.filter(i => !i.due).sort((a,b) => (a.touched || 0) - (b.touched || 0))
-      .forEach(i => container.appendChild(itemCard(i, { withDate: true, showUndated: true })));
+  open.filter(i => i.repeat === 'daily')
+      .forEach(i => container.appendChild(itemCard(i, { withDate: true, manage: true })));
+  open.filter(i => i.due && i.repeat !== 'daily').sort((a,b) => String(a.due).localeCompare(String(b.due)))
+      .forEach(i => container.appendChild(itemCard(i, { withDate: true, manage: true })));
+  open.filter(i => !i.due && i.repeat !== 'daily').sort((a,b) => (a.touched || 0) - (b.touched || 0))
+      .forEach(i => container.appendChild(itemCard(i, { withDate: true, showUndated: true, manage: true })));
 
   if (done.length) {
     const t = document.createElement('button');
@@ -1493,7 +1581,7 @@ function renderItems() {
     t.textContent = (doneOpen ? '▾' : '▸') + ' Tamamlananlar (' + done.length + ')';
     t.onclick = toggleDoneSection;
     container.appendChild(t);
-    if (doneOpen) done.forEach(i => container.appendChild(itemCard(i, { done: true })));
+    if (doneOpen) done.forEach(i => container.appendChild(itemCard(i, { done: true, manage: true })));
   }
 }
 
