@@ -592,6 +592,7 @@
 <footer class="wrap">
   <p><b>Kaynak: PubMed (NCBI E-utilities).</b> Veriler doğrudan NLM sunucusundan çekilir; her makalenin DOI bağlantısı yayıncının sayfasına gider. Sıralama PubMed giriş tarihine göredir. Konu etiketleri başlık ve özet metninden anahtar kelimeyle üretilir, PubMed'in kendi sınıflaması değildir.</p>
   <p>Nükleer tıp dışı dergilerden gelen yazılar ikinci bir kontrolden geçer: nükleer tıp terimi başlıkta yoksa ve özette yalnızca tek yerde geçiyorsa (ör. "PSMA PET ile evrelenen hastalar") <b>olası yan eşleşme</b> sayılır ve akışın en altında katlanmış bölümde gösterilir; hiçbir yazı silinmez.</p>
+  <p><b>Haberler sekmesi: AuntMinnie.</b> Sitenin genel haber beslemesindeki son yazılar çekilir, başlık/özet/kategoride nükleer tıp terimi geçenler listelenir. Kaydedilmez, okundu işareti tutulmaz; her yenilemede o anki besleme gösterilir.</p>
   <p>Dergi seçimi, kaydedilenler, notlar, okundu işaretleri, takip sorguları ve tema yalnızca bu tarayıcıda saklanır; başka cihaza taşınmaz.</p>
 </footer>
 
@@ -835,6 +836,7 @@
     noteOpen: {},
     noteDraft: {},
     view: { type: "feed" },
+    news: [], newsTotal: 0, newsAt: null, newsErr: "",
     savedGroup: "all",
     articles: new Map(),
     fresh: {},
@@ -914,7 +916,7 @@
     // son açık sekme geri yüklenir
     if (p && p.view && typeof p.view === "object") {
       var v = p.view;
-      if (["feed", "basic", "lit", "saved"].indexOf(v.type) >= 0) state.view = { type: v.type };
+      if (["feed", "basic", "lit", "saved", "news"].indexOf(v.type) >= 0) state.view = { type: v.type };
       else if (v.type === "watch" && store.watch.some(function (w) { return w.id === v.id; })) state.view = { type: "watch", id: v.id };
     }
     if (p && typeof p.savedGroup === "string") state.savedGroup = p.savedGroup;
@@ -1547,6 +1549,113 @@
   }
   function invalidateCache() { state.cache = {}; }
 
+  /* ---------- AuntMinnie haberleri (nükleer tıp süzgeci) ---------- */
+  var NEWS_URL = "https://www.auntminnie.com/feed";
+  var NEWS_NM = /nuclear medicine|nuclear imaging|nuclear cardiology|molecular imaging|radiotheranostic|theranostic|radiopharma|radioligand|radionuclide|radiotracer|scintigraph|radioiod|radioactive iodine|radioembol|\bPET\b|PET\/|\bSPECT\b|\bPSMA\b|\bFDG\b|\bFAPI\b|\bMIBG\b|DOTATATE|DOTATOC|Lutathera|Pluvicto|Xofigo|Azedra|Illuccix|Pylarify|lutetium|actinium|technetium|gallium-68|yttrium-90|radium-223|fluorine-18|iodine-131|copper-64|zirconium-89|\b177Lu\b|\b225Ac\b|\b68Ga\b|\b99mTc\b|\b90Y\b|\b18F\b|\bI-131\b|\bSNMMI\b|\bEANM\b|amyloid imaging|dopamine transporter|\bDaTscan\b/i;
+
+  function newsText(it) {
+    var g = function (tag) {
+      var n = it.getElementsByTagName(tag)[0];
+      return n ? (n.textContent || "").trim() : "";
+    };
+    var cats = Array.prototype.slice.call(it.getElementsByTagName("category")).map(function (c) {
+      return (c.textContent || "").trim();
+    });
+    return {
+      title: g("title"),
+      link: g("link"),
+      date: g("pubDate"),
+      author: g("dc:creator") || g("creator"),
+      desc: g("description").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(),
+      cats: cats
+    };
+  }
+
+  function loadNews(force) {
+    state.loading = true;
+    state.newsErr = "";
+    el.refresh.disabled = true;
+    el.messages.innerHTML = "";
+    el.status.hidden = true;
+    renderStamp();
+    el.feed.innerHTML = '<div class="notice"><h3>AuntMinnie okunuyor…</h3></div>';
+
+    var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
+
+    fetch(NEWS_URL + (force ? "?t=" + Date.now() : ""), { signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.text();
+      })
+      .then(function (txt) {
+        clearTimeout(timer);
+        var doc = new DOMParser().parseFromString(txt, "application/xml");
+        if (doc.getElementsByTagName("parsererror").length) throw new Error("besleme okunamadı");
+        var items = Array.prototype.slice.call(doc.getElementsByTagName("item")).map(newsText);
+        state.newsTotal = items.length;
+        state.news = items.filter(function (x) {
+          return NEWS_NM.test(x.title + " " + x.desc + " " + x.cats.join(" "));
+        });
+        state.newsAt = Date.now();
+        state.loading = false;
+        el.refresh.disabled = false;
+        renderStamp();
+        renderNews();
+      })
+      .catch(function (e) {
+        clearTimeout(timer);
+        state.loading = false;
+        state.newsErr = (e && e.name === "AbortError") ? "zaman aşımı" : ((e && e.message) || "bağlantı hatası");
+        el.refresh.disabled = false;
+        renderStamp();
+        renderNews();
+      });
+  }
+
+  function fmtNewsDate(raw) {
+    if (!raw) return "";
+    var d = new Date(raw);
+    if (isNaN(d.getTime())) return "";
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var that = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var diff = Math.round((today - that) / 86400000);
+    if (diff === 0) return "bugün";
+    if (diff === 1) return "dün";
+    return d.toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
+  }
+
+  function renderNews() {
+    if (state.newsErr) {
+      el.feed.innerHTML = '<div class="notice bad"><h3>Haberler alınamadı</h3><p>' + esc(state.newsErr) +
+        " — AuntMinnie beslemesine ulaşılamadı. Yenile'ye basıp tekrar deneyebilirsiniz.</p></div>";
+      return;
+    }
+    if (!state.news.length) {
+      el.feed.innerHTML = '<div class="notice"><h3>Şu an nükleer tıp haberi yok</h3><p>AuntMinnie akışındaki son ' +
+        state.newsTotal + " haberin hiçbiri nükleer tıp / moleküler görüntüleme ile ilgili değil. " +
+        'Akış güncellendikçe burada görünecek.</p></div>';
+      return;
+    }
+    el.feed.innerHTML = state.news.map(function (a) {
+      var ds = fmtNewsDate(a.date);
+      var cat = a.cats.filter(function (c) { return c; })[0] || "";
+      return '<article class="item">' +
+        '<div class="gutter">' +
+          (ds ? '<span class="date">' + esc(ds) + "</span>" : "") +
+          '<span lang="en" class="journal">AuntMinnie</span>' +
+          (cat ? '<span class="scope-tag">' + esc(cat) + "</span>" : "") +
+        "</div>" +
+        "<div>" +
+          '<h2 class="title"><a href="' + esc(a.link) + '" target="_blank" rel="noopener noreferrer">' +
+            esc(a.title || "(başlıksız)") + "</a></h2>" +
+          (a.author ? '<p class="authors">' + esc(a.author) + "</p>" : "") +
+          (a.desc ? '<p class="abstract">' + esc(a.desc) + "</p>" : "") +
+        "</div>" +
+      "</article>";
+    }).join("");
+  }
+
   function load(force) {
     savePrefs();
     state.readKeep = {};
@@ -1563,6 +1672,7 @@
       tagWatches(Object.keys(store.saved));
       return;
     }
+    if (state.view.type === "news") { loadNews(force); return; }
     if (state.view.type === "lit") {
       state.articles = state.lit.articles;
       state.stampAt = null;
@@ -1755,6 +1865,13 @@
   }
 
   function renderStamp() {
+    if (state.view.type === "news") {
+      if (state.loading) { el.stamp.textContent = "AuntMinnie okunuyor…"; return; }
+      if (state.newsErr) { el.stamp.textContent = "AuntMinnie · bağlanılamadı"; return; }
+      el.stamp.innerHTML = "AuntMinnie · son " + state.newsTotal + " haberden <b>" + state.news.length + "</b> tanesi nükleer tıp" +
+        (state.newsAt ? " · " + fmtClock(state.newsAt) : "");
+      return;
+    }
     if (state.loading && !state.articles.size) { el.stamp.textContent = "PubMed sorgulanıyor…"; return; }
     if (state.view.type === "saved") {
       el.stamp.innerHTML = "<b>" + state.articles.size + "</b> kaydedilmiş makale";
@@ -1859,16 +1976,20 @@
     renderGroupRow();
     el.journalN.textContent = state.journals.length;
     var isLit = state.view.type === "lit";
-    el.journalBtn.hidden = isSaved || isWatch || isLit;
-    el.windowSeg.hidden = isSaved || isLit;
-    el.periodLabel.hidden = isSaved || isLit;
+    var isNews = state.view.type === "news";
+    el.journalBtn.hidden = isSaved || isWatch || isLit || isNews;
+    el.windowSeg.hidden = isSaved || isLit || isNews;
+    el.periodLabel.hidden = isSaved || isLit || isNews;
     el.lit.hidden = !isLit;
     if (isLit) openJournalPanel(false);
+    if (isNews) { openJournalPanel(false); el.topics.innerHTML = ""; }
+    el.topics.hidden = isNews;
     el.groupRow.hidden = !isSaved;
     if (!isSaved) el.groupForm.hidden = true;
   }
 
   function render() {
+    if (state.view.type === "news") { renderStamp(); renderChrome(); renderNews(); return; }
     scheduleOA();
     renderStamp();
     renderChrome();
@@ -1967,6 +2088,7 @@
     var html = '<span class="row-label">Takip</span>';
     html += '<button class="chip" type="button" data-view="feed" aria-pressed="' + (state.view.type === "feed") + '">Dergi akışı</button>';
     html += '<button class="chip" type="button" data-view="basic" aria-pressed="' + (state.view.type === "basic") + '" title="Nükleer tıbbı dolaylı etkileyen temel bilim: yeni hedefler, vektörler, radyokimya, radyobiyoloji">Temel bilim</button>';
+    html += '<button class="chip" type="button" data-view="news" aria-pressed="' + (state.view.type === "news") + '" title="AuntMinnie son haberleri, nükleer tıp süzgecinden geçirilmiş">Haberler</button>';
     html += '<button class="chip lit-chip" type="button" data-view="lit" aria-pressed="' + (state.view.type === "lit") + '" title="Tüm zamanlarda, istediğiniz konuda sistematik tarama">⌕ Literatür tarama</button>';
     store.watch.forEach(function (w) {
       var on = state.view.type === "watch" && state.view.id === w.id;
