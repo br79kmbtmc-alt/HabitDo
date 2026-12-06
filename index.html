@@ -691,7 +691,7 @@ const DEFAULT_EXERCISES = [
   { id: 'row',      name: 'Barbell Row' },
 ];
 const SET_COUNT = 4;
-const APP_VERSION = '2026-12-05c';
+const APP_VERSION = '2026-12-06b';
 /* Erteleme SADECE gun bazli — saat/dakika yok, takip icin anlamsiz */
 const SNOOZE = [[1,'1 gün'],[3,'3 gün'],[7,'1 hafta'],[14,'2 hafta'],[30,'1 ay'],[90,'3 ay']];
 const FOLLOW_HORIZON = 14;   // bu kadar gun otesi "Ileride" icinde katli durur
@@ -717,7 +717,6 @@ let TASKS = [];
 let GROOMING_LIST = [];
 let EXERCISE_LIST = [];
 let ITEMS = [];
-const NOW_MAX = 5;   // Yapilacak bolumunde en fazla satir
 let captureOkTimer = null;
 let followLaterOpen = false;
 let followClosedOpen = false;
@@ -931,7 +930,8 @@ function logGrooming(id) {
   save(s);
   justLogged = id;
   renderGrooming();
-  justLogged = null;
+  renderNow();        // acilis ekranindaki kart da tazelensin: dokundugun
+  justLogged = null;  // satir yoksa "bir sey olmadi" hissi doguyordu
 }
 
 function calDaysAgo(ts) {
@@ -958,7 +958,7 @@ function groomingTimeLabel(rawTs, dayOnly) {
 }
 
 function editGroomingTime(id) {
-  const el = document.getElementById('grooming-sub-' + id);
+  const el = visibleEl('grooming-sub-' + id);
   if (!el) return;
   const opts = [['Bugün', 0], ['Dün', 1], ['3 gün', 3], ['1 hafta', 7], ['2 hafta', 14], ['1 ay', 30]];
   const btns = opts.map(([label, days]) =>
@@ -973,7 +973,7 @@ function editGroomingTime(id) {
       <span class="set-unit">gün önce</span>
       <button class="quick-time-btn" onclick="applyCustomDays('${id}')">✓</button>
     </div>`;
-  const inp = document.getElementById('days-' + id);
+  const inp = el.querySelector('[id="days-' + id + '"]');
   if (inp) inp.onkeydown = (e) => {
     if (e.key === 'Enter')      { e.preventDefault(); applyCustomDays(id); }
     else if (e.key === 'Escape') { e.preventDefault(); renderGrooming(); }
@@ -982,7 +982,7 @@ function editGroomingTime(id) {
 
 /* Hazir araliklar disinda kalan her sey tek sayiyla girilir: "47 gün önce" */
 function applyCustomDays(id) {
-  const inp = document.getElementById('days-' + id);
+  const inp = visibleEl('days-' + id);
   if (!inp) return;
   const v = parseInt(inp.value);
   if (isNaN(v) || v < 0) { renderGrooming(); return; }
@@ -1000,7 +1000,7 @@ function applyQuickTime(id, daysAgo) {
   if (!s.grooming) s.grooming = {};
   s.grooming[id] = n === 0 ? stamp(d.getTime()) : stampDay(d.getTime());
   save(s);
-  renderGrooming();
+  renderGrooming(); renderNow();
 }
 
 function updateWarnHours(id, val) {
@@ -1107,6 +1107,7 @@ function moveGrooming(id) {
   saveLists();
   renderGrooming();
   renderWorkout();
+  renderNow();
 }
 
 function workoutSessions(exId) {
@@ -1444,8 +1445,18 @@ function deleteItem(id) {
   saveLists();
   renderNow(); renderItems();
 }
+/* Ayni oge hem Simdi hem Liste gorunumunde ciziliyor, ikisinde de ayni id ile.
+   document.getElementById ilk eslesmeyi doner — o da GIZLI olan Simdi kopyasiydi.
+   Sonuc: Liste'deki "Tarih" butonu hicbir sey yapmiyordu, yani "Her gun"
+   secenegine ulasmanin tek yolu oluydu. Gorunur kopyayi sec. */
+function visibleEl(id) {
+  const all = document.querySelectorAll('[id="' + id + '"]');
+  for (let i = 0; i < all.length; i++) if (all[i].offsetParent !== null) return all[i];
+  return all[0] || null;
+}
+
 function openItemDate(id) {
-  const el = document.getElementById('item-sub-' + id);
+  const el = visibleEl('item-sub-' + id);
   if (!el) return;
   const btns = SNOOZE.map(x =>
     '<button class="quick-time-btn" onclick="setItemDate(\'' + id + '\',' + x[0] + ')">' + x[1] + '</button>'
@@ -1460,15 +1471,26 @@ function setItemDate(id, days) {
   if (!it) return;
   it.due = dayKey(-Number(days));
   delete it.repeat; delete it.snoozeUntil;
+  resetDone(id);
   it.mod = Date.now();
   saveLists(); renderNow(); renderItems();
 }
+/* Bir ogenin turu degisince eski "yapildi" kaydi yanlis okunuyordu:
+   gunluk ogede deger bir GUN ANAHTARI ('2026-12-05'), digerinde true/false.
+   Tur degisip eski gun anahtari kalirsa !!'2026-12-05' === true olup
+   oge kalici olarak yapilmis sayiliyor ve HICBIR yerde gorunmuyordu. */
+function resetDone(id) {
+  const s = load();
+  if (s.itemDone && s.itemDone[id] !== undefined) { s.itemDone[id] = stamp(false); save(s); }
+}
+
 /* Gunluk tekrar: her gun listede belirir, yapinca o gunluk gider */
 function setItemRepeat(id) {
   const it = ITEMS.find(x => x.id === id);
   if (!it) return;
   it.repeat = 'daily';
   delete it.due; delete it.snoozeUntil;
+  resetDone(id);
   it.mod = Date.now();
   saveLists(); renderNow(); renderItems();
 }
@@ -1476,6 +1498,7 @@ function clearItemDate(id) {
   const it = ITEMS.find(x => x.id === id);
   if (!it) return;
   delete it.due; delete it.repeat; delete it.snoozeUntil;
+  resetDone(id);
   it.touched = Date.now(); it.mod = Date.now();
   saveLists(); renderNow(); renderItems();
 }
@@ -1507,10 +1530,11 @@ function itemCard(it, opts) {
   return card;
 }
 
-/* RUTIN ve YAPILACAK ayri bolumler:
-   Rutin sabit ve kucuk bir kume — kota YOK, her gun gorunur, yapildikca kisalir.
-   Yapilacak sinirsiz — kota VAR (NOW_MAX), sirayla doner.
-   Ikisi ayni kotayi paylasinca biri digerini ekrandan itiyordu. */
+/* RUTIN ve YAPILACAK ayri bolumler. Ikisinde de KOTA YOK:
+   yazdigi her sey gorunur, yapildikca liste kendiliginden kisalir.
+   Sayi siniri gizlenen sey yaratiyordu; kullanicinin korkusu "gormezsem unuturum".
+   Gorunmeyen tek sey: gunu gelmemis tarihliler ve "Sonra" denmis olanlar —
+   onlar zaten kullanicinin bilerek ileri attigi seyler. */
 function renderNow() {
   const s = load();
   const open = ITEMS.filter(i => !isItemDone(i.id) && !isSnoozed(i));
@@ -1540,25 +1564,12 @@ function renderNow() {
   open.filter(i => i.due && daysUntil(i.due) <= 0)
       .sort((a,b) => String(a.due).localeCompare(String(b.due)))
       .forEach(i => rows.push({ it: i }));
-  const undated = open.filter(i => !i.due && i.repeat !== 'daily')
-      .sort((a,b) => (a.touched || 0) - (b.touched || 0));
-  let placed = 0;
-  undated.forEach(i => { if (rows.length < NOW_MAX) { rows.push({ it: i }); placed++; } });
+  open.filter(i => !i.due && i.repeat !== 'daily')
+      .sort((a,b) => (a.touched || 0) - (b.touched || 0))
+      .forEach(i => rows.push({ it: i }));
 
-  const shown = rows.slice(0, NOW_MAX);
-  // kotaya sigmayan: tasan tarihli/bakim + hic yerlestirilemeyen tarihsiz
-  const hidden = (rows.length - shown.length) + (undated.length - placed);
-  if (sec) sec.hidden = (shown.length === 0 && hidden === 0);
-  shown.forEach(r => container.appendChild(r.g ? groomingCard(r.g, s) : itemCard(r.it, {})));
-
-  // Kotaya sigmayanlar unutulmasin: sayi degil, sadece kapi
-  if (hidden > 0) {
-    const more = document.createElement('button');
-    more.className = 'done-toggle';
-    more.textContent = 'Hepsi →';
-    more.onclick = () => setView('liste');
-    container.appendChild(more);
-  }
+  if (sec) sec.hidden = (rows.length === 0);
+  rows.forEach(r => container.appendChild(r.g ? groomingCard(r.g, s) : itemCard(r.it, {})));
 }
 
 /* Liste: havuzun tamami */
